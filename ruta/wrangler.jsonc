@@ -20,6 +20,9 @@
       "hyperdrive": [
         { "binding": "HYPERDRIVE", "id": "a6e6a1d311864c1cab7dd76c8968743d" }
       ],
+      "r2_buckets": [
+        { "binding": "ARCHIVOS", "bucket_name": "car-market-archivos" }
+      ],
       "durable_objects": {
         "bindings": [{ "name": "CLAVE", "class_name": "Clave" }]
       }
@@ -37,6 +40,10 @@
   "hyperdrive": [
     { "binding": "HYPERDRIVE", "id": "a6e6a1d311864c1cab7dd76c8968743d" }
   ],
+  "r2_buckets": [
+    { "binding": "ARCHIVOS", "bucket_name": "car-market-archivos" }
+  ],
+  "triggers": { "crons": ["17 * * * *"] },
   "durable_objects": {
     "bindings": [{ "name": "CLAVE", "class_name": "Clave" }]
   },

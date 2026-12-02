@@ -1,38 +1,83 @@
-import { useState } from "react";
+import { useEffect, useMemo } from "react";
 import type { Vehiculo } from "../tipos";
+import { esVehiculoSocial, useFavoritosSociales, useGuardadosSociales } from "../datos/social";
 import { Icono } from "../componentes/Icono";
 import { TarjetaVehiculo } from "../componentes/TarjetaVehiculo";
 
 interface GuardadosProps {
   vehiculos: Vehiculo[];
-  guardados: Set<string>;
-  gustados: Set<string>;
-  onGuardar: (id: string) => void;
-  onGustar: (id: string) => void;
+  favoritos: Set<string>;
+  onFavorito: (id: string) => void;
 }
 
-export function Guardados({ vehiculos, guardados, gustados, onGuardar, onGustar }: GuardadosProps) {
-  const [vista, setVista] = useState<"guardados" | "gustados">("guardados");
-  const seleccion = vista === "guardados" ? guardados : gustados;
-  const resultados = vehiculos.filter((vehiculo) => seleccion.has(vehiculo.id));
+export function Guardados({ vehiculos, favoritos, onFavorito }: GuardadosProps) {
+  const guardados = useGuardadosSociales();
+  const ejemplos = useMemo(() => vehiculos.filter((vehiculo) => !esVehiculoSocial(vehiculo)), [vehiculos]);
+  const todos = useMemo(() => [...guardados.publicaciones, ...ejemplos], [guardados.publicaciones, ejemplos]);
+  const { favoritoDe, alternar, sincronizar, error: errorFavorito } = useFavoritosSociales(todos, favoritos, onFavorito);
+
+  useEffect(() => sincronizar(guardados.publicaciones), [guardados.publicaciones, sincronizar]);
+
+  const publicaciones = guardados.publicaciones.filter((vehiculo) => favoritoDe(vehiculo.id));
+  const demostraciones = ejemplos.filter((vehiculo) => favoritoDe(vehiculo.id));
 
   return (
     <div className="pagina guardados">
-      <header className="pagina__cabecera"><p className="eyebrow">Tu selección</p><h1>{vista === "guardados" ? "Carros guardados." : "Carros que te gustan."}</h1><p>Vuelve a las publicaciones que quieres revisar con calma.</p></header>
-      <div className="tabs" role="tablist" aria-label="Tipo de selección">
-        <button className={vista === "guardados" ? "is-active" : ""} type="button" role="tab" aria-selected={vista === "guardados"} onClick={() => setVista("guardados")}><Icono nombre="guardar" tamano={18} />Guardados <span>{guardados.size}</span></button>
-        <button className={vista === "gustados" ? "is-active" : ""} type="button" role="tab" aria-selected={vista === "gustados"} onClick={() => setVista("gustados")}><Icono nombre="corazon" tamano={18} />Me gusta <span>{gustados.size}</span></button>
-      </div>
-      {resultados.length > 0 ? (
-        <div className="cuadricula-vehiculos">
-          {resultados.map((vehiculo) => <TarjetaVehiculo key={vehiculo.id} vehiculo={vehiculo} guardado={guardados.has(vehiculo.id)} gustado={gustados.has(vehiculo.id)} onGuardar={onGuardar} onGustar={onGustar} />)}
-        </div>
-      ) : (
-        <section className="estado-vacio estado-vacio--pagina">
-          <span className="estado-vacio__icono"><Icono nombre={vista === "guardados" ? "guardar" : "corazon"} tamano={34} /></span>
-          <h2>{vista === "guardados" ? "Todavía no guardas ningún carro." : "Todavía no has marcado ningún carro."}</h2>
-          <p>{vista === "guardados" ? "Pulsa el marcador de una publicación para encontrarla aquí." : "Pulsa el corazón para mostrar interés y volver a ella después."}</p>
-          <a className="boton boton--primario" href="#/">Explorar carros</a>
+      <header className="pagina__cabecera">
+        <p className="eyebrow">Tu selección</p>
+        <h1>Tus carros favoritos.</h1>
+        <p>El corazón guarda el carro y marca tu me gusta.</p>
+      </header>
+
+      {errorFavorito && <div className="aviso-demo" role="alert"><Icono nombre="info" /><p>{errorFavorito}</p></div>}
+
+      <section aria-labelledby="guardados-cuenta">
+        <div className="seccion__cabecera"><h2 id="guardados-cuenta">Guardados en tu cuenta</h2></div>
+        {guardados.cargando ? (
+          <section className="estado-vacio" role="status"><span className="estado-vacio__icono"><Icono nombre="corazon" tamano={34} /></span><h2>Cargando tus guardados…</h2></section>
+        ) : guardados.error?.estado === 401 ? (
+          <section className="estado-vacio">
+            <span className="estado-vacio__icono"><Icono nombre="info" tamano={34} /></span>
+            <h2>Inicia sesión para ver tus guardados.</h2>
+            <p>Tus favoritos de la cuenta no se mezclan con los de este navegador.</p>
+            <a className="boton boton--primario" href="#/perfil">Ir a mi cuenta</a>
+          </section>
+        ) : guardados.error ? (
+          <section className="estado-vacio">
+            <span className="estado-vacio__icono"><Icono nombre="info" tamano={34} /></span>
+            <h2>No pudimos cargar tus guardados.</h2>
+            <p>{guardados.error.message}</p>
+            <button className="boton boton--primario" type="button" onClick={guardados.reintentar}>Reintentar</button>
+          </section>
+        ) : publicaciones.length > 0 ? (
+          <div className="feed-vehiculos feed-vehiculos--guardados" aria-label="Carros favoritos de tu cuenta">
+            {publicaciones.map((vehiculo) => (
+              <TarjetaVehiculo key={vehiculo.id} vehiculo={vehiculo} favorito={favoritoDe(vehiculo.id)} onFavorito={alternar} />
+            ))}
+          </div>
+        ) : (
+          <section className="estado-vacio">
+            <span className="estado-vacio__icono"><Icono nombre="corazon" tamano={34} /></span>
+            <h2>Todavía no tienes carros favoritos.</h2>
+            <p>Pulsa el corazón de una publicación para guardarla en tu cuenta.</p>
+            <a className="boton boton--primario" href="#/">Explorar carros</a>
+          </section>
+        )}
+      </section>
+
+      {demostraciones.length > 0 && (
+        <section className="similares" aria-labelledby="guardados-demo">
+          <div className="seccion__cabecera">
+            <div>
+              <h2 id="guardados-demo">Demostraciones guardadas aquí</h2>
+              <p>Estos favoritos sólo existen en este navegador.</p>
+            </div>
+          </div>
+          <div className="feed-vehiculos feed-vehiculos--guardados" aria-label="Demostraciones favoritas">
+            {demostraciones.map((vehiculo) => (
+              <TarjetaVehiculo key={vehiculo.id} vehiculo={vehiculo} favorito onFavorito={alternar} />
+            ))}
+          </div>
         </section>
       )}
     </div>

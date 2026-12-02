@@ -1,7 +1,21 @@
 import { DurableObject } from "cloudflare:workers";
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { ingresar, registrar, salir, sesion } from "./server/auth";
+import {
+  consentirKyc,
+  consultarKyc,
+  decidirKycAdmin,
+  descargarDocumentoKyc,
+  detalleKycAdmin,
+  eliminarKyc,
+  enviarKyc,
+  limpiarKyc,
+  listarKycAdmin,
+  subirDocumentoKyc,
+} from "./server/kyc";
 import { ErrorHttp, json } from "./server/http";
+import { manejarChat } from "./server/chat";
+import { limpiarArchivosSociales, manejarSocial } from "./server/social";
 
 const LARGO_CLAVE = 64;
 
@@ -72,6 +86,22 @@ async function api(peticion: Request, env: Env): Promise<Response> {
   if (ruta === "/api/auth/ingreso") return peticion.method === "POST" ? ingresar(peticion, env) : metodoNoPermitido("POST");
   if (ruta === "/api/auth/salir") return peticion.method === "POST" ? salir(peticion, env) : metodoNoPermitido("POST");
   if (ruta === "/api/auth/sesion") return peticion.method === "GET" ? sesion(peticion, env) : metodoNoPermitido("GET");
+  if (ruta === "/api/kyc") {
+    if (peticion.method === "GET") return consultarKyc(peticion, env);
+    if (peticion.method === "DELETE") return eliminarKyc(peticion, env);
+    return metodoNoPermitido("GET, DELETE");
+  }
+  if (ruta === "/api/kyc/consentimiento") return peticion.method === "POST" ? consentirKyc(peticion, env) : metodoNoPermitido("POST");
+  if (ruta === "/api/kyc/documentos") return peticion.method === "POST" ? subirDocumentoKyc(peticion, env) : metodoNoPermitido("POST");
+  if (ruta === "/api/kyc/envios") return peticion.method === "POST" ? enviarKyc(peticion, env) : metodoNoPermitido("POST");
+  if (/^\/api\/kyc\/documentos\/[0-9a-f-]{36}$/i.test(ruta)) return peticion.method === "GET" ? descargarDocumentoKyc(peticion, env) : metodoNoPermitido("GET");
+  if (ruta === "/api/kyc/admin/solicitudes") return peticion.method === "GET" ? listarKycAdmin(peticion, env) : metodoNoPermitido("GET");
+  if (/^\/api\/kyc\/admin\/solicitudes\/[0-9a-f-]{36}$/i.test(ruta)) return peticion.method === "GET" ? detalleKycAdmin(peticion, env) : metodoNoPermitido("GET");
+  if (/^\/api\/kyc\/admin\/solicitudes\/[0-9a-f-]{36}\/decision$/i.test(ruta)) return peticion.method === "POST" ? decidirKycAdmin(peticion, env) : metodoNoPermitido("POST");
+  const respuestaSocial = await manejarSocial(peticion, env);
+  if (respuestaSocial) return respuestaSocial;
+  const respuestaChat = await manejarChat(peticion, env);
+  if (respuestaChat) return respuestaChat;
   return json({ error: "No encontramos ese recurso.", codigo: "no_encontrado" }, 404);
 }
 
@@ -87,8 +117,8 @@ function asegurar(respuesta: Response, entorno: string): Response {
   cabeceras.set("x-content-type-options", "nosniff");
   cabeceras.set("referrer-policy", "strict-origin-when-cross-origin");
   cabeceras.set("x-frame-options", "DENY");
-  cabeceras.set("permissions-policy", "camera=(), microphone=(), geolocation=()");
-  cabeceras.set(
+  cabeceras.set("permissions-policy", "camera=(self), microphone=(), geolocation=(self)");
+  if (!cabeceras.has("content-security-policy")) cabeceras.set(
     "content-security-policy",
     [
       "default-src 'self'",
@@ -109,6 +139,11 @@ function asegurar(respuesta: Response, entorno: string): Response {
 }
 
 export default {
+  async scheduled(_evento: ScheduledEvent, env: Env, contexto: ExecutionContext): Promise<void> {
+    contexto.waitUntil(limpiarKyc(env));
+    contexto.waitUntil(limpiarArchivosSociales(env));
+  },
+
   async fetch(peticion: Request, env: Env): Promise<Response> {
     try {
       const ruta = new URL(peticion.url).pathname;

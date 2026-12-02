@@ -129,7 +129,7 @@ export async function ingresar(peticion: Request, env: Env): Promise<Response> {
     }
     const sesion = crearSesion();
     await abrirSesion(cliente, credencial, { ...sesion, ip, agente });
-    return respuestaSesion({ id: credencial.id, nombre: credencial.nombre, correo: credencial.correo, ciudad: credencial.ciudad, rol: credencial.rol }, sesion.token, sesion, env, 200);
+    return respuestaSesion({ id: credencial.id, nombre: credencial.nombre, correo: credencial.correo, ciudad: credencial.ciudad, rol: credencial.rol, verificado: credencial.verificado }, sesion.token, sesion, env, 200);
   } finally {
     await cliente.end();
   }

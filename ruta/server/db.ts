@@ -6,6 +6,7 @@ export interface Usuario {
   correo: string;
   ciudad: string;
   rol: string;
+  verificado: boolean;
 }
 
 interface CredencialRow extends Usuario {
@@ -103,7 +104,7 @@ export async function crearCuentaConSesion(cliente: Client, datos: DatosCuenta):
     await insertarEvento(cliente, "cuenta.creada", "usuario", usuarioId, { rol: "particular" }, datos);
     await insertarEvento(cliente, "sesion.iniciada", "sesion", null, { medio: "contrasena" }, datos);
     await cliente.query("commit");
-    return { id: usuarioId, nombre: datos.nombre, correo: datos.correo, ciudad: datos.ciudad, rol: "particular" };
+    return { id: usuarioId, nombre: datos.nombre, correo: datos.correo, ciudad: datos.ciudad, rol: "particular", verificado: false };
   } catch (error) {
     await revertir(cliente);
     throw error;

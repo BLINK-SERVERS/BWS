@@ -1,7 +1,19 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import type { Vehiculo } from "../tipos";
 import { formatearKilometraje, formatearPrecio } from "../datos/filtros";
+import { formatearFechaRelativa } from "../datos/fechas";
+import {
+  combustibleDe,
+  condicionDe,
+  esVehiculoSocial,
+  etiquetaOrigen,
+  transmisionDe,
+  tipoDe,
+  ubicacionDe,
+  useDetalleSocial,
+  useFavoritosSociales,
+} from "../datos/social";
 import { Dialogo } from "../componentes/Dialogo";
 import { Icono } from "../componentes/Icono";
 import { TarjetaVehiculo } from "../componentes/TarjetaVehiculo";
@@ -9,20 +21,40 @@ import { TarjetaVehiculo } from "../componentes/TarjetaVehiculo";
 interface DetalleProps {
   vehiculo?: Vehiculo;
   similares: Vehiculo[];
-  guardados: Set<string>;
-  gustados: Set<string>;
-  onGuardar: (id: string) => void;
-  onGustar: (id: string) => void;
+  favoritos: Set<string>;
+  onFavorito: (id: string) => void;
   onChatear: (vehiculoId: string) => void;
   onAviso: (mensaje: string) => void;
 }
 
-export function Detalle({ vehiculo, similares, guardados, gustados, onGuardar, onGustar, onChatear, onAviso }: DetalleProps) {
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function idDeRuta(): string | null {
+  const ruta = window.location.hash.slice(1).split("?")[0];
+  if (!ruta.startsWith("/auto/")) return null;
+  try {
+    return decodeURIComponent(ruta.slice("/auto/".length));
+  } catch {
+    return null;
+  }
+}
+
+export function Detalle({ vehiculo, similares, favoritos, onFavorito, onChatear, onAviso }: DetalleProps) {
   const [fotoActiva, setFotoActiva] = useState(0);
   const [zoomAbierto, setZoomAbierto] = useState(false);
   const [cierreAbierto, setCierreAbierto] = useState(false);
   const [cierreSolicitado, setCierreSolicitado] = useState(false);
   const [reporteAbierto, setReporteAbierto] = useState(false);
+  const id = idDeRuta() ?? vehiculo?.id ?? null;
+  const idSocial = id && UUID.test(id) ? id : null;
+  const detalle = useDetalleSocial(idSocial);
+  const vehiculoActual = detalle.publicacion ?? vehiculo;
+  const lista = useMemo(() => [vehiculoActual, ...similares].filter((item): item is Vehiculo => Boolean(item)), [vehiculoActual, similares]);
+  const { favoritoDe, alternar, sincronizar, pendientes, error: errorFavorito } = useFavoritosSociales(lista, favoritos, onFavorito);
+
+  useEffect(() => {
+    if (detalle.publicacion) sincronizar([detalle.publicacion]);
+  }, [detalle.publicacion, sincronizar]);
 
   useEffect(() => {
     setFotoActiva(0);
@@ -30,9 +62,9 @@ export function Detalle({ vehiculo, similares, guardados, gustados, onGuardar, o
     setCierreAbierto(false);
     setCierreSolicitado(false);
     setReporteAbierto(false);
-  }, [vehiculo?.id]);
+  }, [vehiculoActual?.id]);
 
-  const totalFotos = vehiculo?.fotos.length ?? 0;
+  const totalFotos = vehiculoActual?.fotos.length ?? 0;
 
   useEffect(() => {
     if (!zoomAbierto || totalFotos === 0) return;
@@ -44,7 +76,21 @@ export function Detalle({ vehiculo, similares, guardados, gustados, onGuardar, o
     return () => window.removeEventListener("keydown", moverFoto);
   }, [zoomAbierto, totalFotos]);
 
-  if (!vehiculo) {
+  if (!vehiculoActual) {
+    if (detalle.cargando) {
+      return <section className="estado-vacio estado-vacio--pagina" role="status"><span className="estado-vacio__icono"><Icono nombre="buscar" tamano={34} /></span><h1>Cargando publicación…</h1></section>;
+    }
+    if (detalle.error && detalle.error.estado !== 404) {
+      return (
+        <section className="estado-vacio estado-vacio--pagina">
+          <span className="estado-vacio__icono"><Icono nombre="info" tamano={34} /></span>
+          <h1>No pudimos cargar la publicación.</h1>
+          <p>{detalle.error.message}</p>
+          <button className="boton boton--primario" type="button" onClick={detalle.reintentar}>Reintentar</button>
+          <a className="boton boton--secundario" href="#/">Volver a explorar</a>
+        </section>
+      );
+    }
     return (
       <section className="estado-vacio estado-vacio--pagina">
         <span className="estado-vacio__icono"><Icono nombre="info" tamano={34} /></span>
@@ -55,12 +101,15 @@ export function Detalle({ vehiculo, similares, guardados, gustados, onGuardar, o
     );
   }
 
-  const foto = vehiculo.fotos[fotoActiva];
-  const titulo = `${vehiculo.marca} ${vehiculo.modelo} ${vehiculo.anio}`;
-  const guardado = guardados.has(vehiculo.id);
-  const gustado = gustados.has(vehiculo.id);
+  const vehiculoMostrado = vehiculoActual;
+  const foto = vehiculoMostrado.fotos[fotoActiva];
+  const titulo = `${vehiculoMostrado.marca} ${vehiculoMostrado.modelo} ${vehiculoMostrado.anio}`;
+  const favorito = favoritoDe(vehiculoMostrado.id);
+  const real = esVehiculoSocial(vehiculoMostrado);
+  const mostrarPrecioAnterior = vehiculoMostrado.precioAnterior !== undefined && vehiculoMostrado.precioAnterior > vehiculoMostrado.precio;
 
   function cambiarFoto(direccion: number) {
+    if (totalFotos < 1) return;
     setFotoActiva((actual) => (actual + direccion + totalFotos) % totalFotos);
   }
 
@@ -85,70 +134,89 @@ export function Detalle({ vehiculo, similares, guardados, gustados, onGuardar, o
       <nav className="migas" aria-label="Ruta de navegación">
         <a href="#/"><Icono nombre="flecha-izquierda" tamano={17} />Explorar</a>
         <span>/</span>
-        <span>{vehiculo.marca} {vehiculo.modelo}</span>
+        <span>{vehiculoMostrado.marca} {vehiculoMostrado.modelo}</span>
       </nav>
+
+      {detalle.error && <div className="aviso-demo" role="alert"><Icono nombre="info" /><p>{detalle.error.message}</p><button className="boton boton--secundario" type="button" onClick={detalle.reintentar}>Reintentar</button></div>}
+      {detalle.cargando && <p role="status">Actualizando publicación…</p>}
 
       <div className="detalle__principal">
         <section className="galeria" aria-label={`Galería de ${titulo}`}>
-          <div className="galeria__principal">
-            <button type="button" onClick={() => setZoomAbierto(true)} aria-label={`Ampliar foto ${fotoActiva + 1} de ${vehiculo.fotos.length}`}>
-              <img src={foto.src} srcSet={foto.srcSet} sizes="(max-width: 840px) 100vw, 60vw" alt={foto.alt} />
-            </button>
-            <span className="galeria__contador"><Icono nombre="imagen" tamano={16} />{fotoActiva + 1} / {vehiculo.fotos.length}</span>
-            <button className="boton-icono boton-icono--flotante galeria__expandir" type="button" onClick={() => setZoomAbierto(true)} aria-label="Ampliar galería"><Icono nombre="expandir" /></button>
-            {vehiculo.fotos.length > 1 && (
-              <div className="galeria__flechas">
-                <button className="boton-icono boton-icono--flotante" type="button" onClick={() => cambiarFoto(-1)} aria-label="Foto anterior"><Icono nombre="flecha-izquierda" /></button>
-                <button className="boton-icono boton-icono--flotante" type="button" onClick={() => cambiarFoto(1)} aria-label="Foto siguiente"><Icono nombre="flecha-derecha" /></button>
-              </div>
-            )}
-          </div>
-          {vehiculo.fotos.length > 1 && (
-            <div className="galeria__miniaturas" aria-label="Elegir foto">
-              {vehiculo.fotos.map((miniatura, indice) => (
-                <button key={miniatura.src} className={indice === fotoActiva ? "is-active" : ""} type="button" onClick={() => setFotoActiva(indice)} aria-pressed={indice === fotoActiva} aria-label={`Ver foto ${indice + 1}`}>
-                  <img src={miniatura.src} srcSet={miniatura.srcSet} sizes="120px" alt="" />
+          {foto ? (
+            <>
+              <div className="galeria__principal">
+                <button type="button" onClick={() => setZoomAbierto(true)} aria-label={`Ampliar foto ${fotoActiva + 1} de ${totalFotos}`}>
+                  <img src={foto.src} srcSet={foto.srcSet} sizes="(max-width: 840px) 100vw, 60vw" alt={foto.alt} />
                 </button>
-              ))}
-            </div>
+                <span className="galeria__contador"><Icono nombre="imagen" tamano={16} />{fotoActiva + 1} / {totalFotos}</span>
+                <button className="boton-icono boton-icono--flotante galeria__expandir" type="button" onClick={() => setZoomAbierto(true)} aria-label="Ampliar galería"><Icono nombre="expandir" /></button>
+                {totalFotos > 1 && (
+                  <div className="galeria__flechas">
+                    <button className="boton-icono boton-icono--flotante" type="button" onClick={() => cambiarFoto(-1)} aria-label="Foto anterior"><Icono nombre="flecha-izquierda" /></button>
+                    <button className="boton-icono boton-icono--flotante" type="button" onClick={() => cambiarFoto(1)} aria-label="Foto siguiente"><Icono nombre="flecha-derecha" /></button>
+                  </div>
+                )}
+              </div>
+              {totalFotos > 1 && (
+                <div className="galeria__miniaturas" role="group" aria-label="Elegir foto">
+                  {vehiculoMostrado.fotos.map((miniatura, indice) => (
+                    <button key={`${miniatura.src}-${indice}`} className={indice === fotoActiva ? "is-active" : ""} type="button" onClick={() => setFotoActiva(indice)} aria-pressed={indice === fotoActiva} aria-label={`Ver foto ${indice + 1}`}>
+                      <img src={miniatura.src} srcSet={miniatura.srcSet} sizes="120px" alt="" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="galeria__principal"><section className="estado-vacio"><Icono nombre="imagen" tamano={34} /><h2>El vendedor no agregó fotos.</h2></section></div>
           )}
         </section>
 
         <aside className="detalle__resumen" aria-labelledby="titulo-vehiculo">
           <div className="detalle__insignias">
-            {vehiculo.esNuevo && <span className="etiqueta etiqueta--nuevo">Nuevo</span>}
-            {vehiculo.vendedor.verificado && <span className="etiqueta etiqueta--verificado"><Icono nombre="verificado" tamano={16} />Vendedor verificado</span>}
+            {!real && <span className="etiqueta etiqueta--neutral">{etiquetaOrigen(vehiculoMostrado)}</span>}
+            {vehiculoMostrado.esNuevo && <span className="etiqueta etiqueta--nuevo">Nuevo</span>}
+            {vehiculoMostrado.vendedor.verificado && <span className="etiqueta etiqueta--verificado"><Icono nombre="verificado" tamano={16} />Vendedor verificado</span>}
           </div>
           <h1 id="titulo-vehiculo">{titulo}</h1>
-          <p className="detalle__precio">{formatearPrecio(vehiculo.precio)}</p>
-          <p className="detalle__ubicacion"><Icono nombre="ubicacion" />{vehiculo.ciudad}, sector {vehiculo.sector}</p>
+          <div className="detalle__precio">
+            {mostrarPrecioAnterior && vehiculoMostrado.precioAnterior !== undefined && (
+              <span className="detalle__precio-anterior"><span className="sr-only">Precio anterior: </span><del>{formatearPrecio(vehiculoMostrado.precioAnterior)}</del></span>
+            )}
+            <span>{formatearPrecio(vehiculoMostrado.precio)}</span>
+          </div>
+          <p className="detalle__publicada"><time dateTime={vehiculoMostrado.publicadoEn}>Publicado {formatearFechaRelativa(vehiculoMostrado.publicadoEn)}</time></p>
+          <p className="detalle__ubicacion"><Icono nombre="ubicacion" />{ubicacionDe(vehiculoMostrado)}</p>
 
           <dl className="detalle__datos">
-            <div><dt>Año</dt><dd>{vehiculo.anio}</dd></div>
-            <div><dt>Kilometraje</dt><dd>{formatearKilometraje(vehiculo.kilometraje)}</dd></div>
-            <div><dt>Transmisión</dt><dd>{vehiculo.transmision}</dd></div>
-            <div><dt>Combustible</dt><dd>{vehiculo.combustible}</dd></div>
-            <div><dt>Carrocería</dt><dd>{vehiculo.tipo}</dd></div>
-            <div><dt>Condición</dt><dd>{vehiculo.condicion}</dd></div>
+            <div><dt>Año</dt><dd>{vehiculoMostrado.anio}</dd></div>
+            <div><dt>Kilometraje</dt><dd>{formatearKilometraje(vehiculoMostrado.kilometraje)}</dd></div>
+            <div><dt>Transmisión</dt><dd>{transmisionDe(vehiculoMostrado)}</dd></div>
+            <div><dt>Combustible</dt><dd>{combustibleDe(vehiculoMostrado)}</dd></div>
+            <div><dt>Carrocería</dt><dd>{tipoDe(vehiculoMostrado)}</dd></div>
+            <div><dt>Condición</dt><dd>{condicionDe(vehiculoMostrado)}</dd></div>
           </dl>
 
           <div className="detalle__acciones">
-            <button className="boton boton--primario boton--ancho" type="button" onClick={() => onChatear(vehiculo.id)}><Icono nombre="chat" tamano={20} />Chatear con {vehiculo.vendedor.nombre.split(" ")[0]}</button>
+            <button className="boton boton--primario boton--ancho" type="button" onClick={() => onChatear(vehiculoMostrado.id)}><Icono nombre="chat" tamano={20} />Chatear con {vehiculoMostrado.vendedor.nombre.split(" ")[0]}</button>
             <div className="detalle__acciones-secundarias">
-              <button className={`boton boton--secundario ${guardado ? "is-active" : ""}`} type="button" onClick={() => onGuardar(vehiculo.id)} aria-pressed={guardado}><Icono nombre="guardar" tamano={19} />{guardado ? "Guardado" : "Guardar"}</button>
-              <button className={`boton boton--secundario boton--icono-texto ${gustado ? "is-active" : ""}`} type="button" onClick={() => onGustar(vehiculo.id)} aria-pressed={gustado}><Icono nombre="corazon" tamano={19} /><span className="sr-only">{gustado ? "Quitar me gusta" : "Dar me gusta"}</span></button>
+              <button className={`boton boton--secundario detalle__favorito ${favorito ? "is-active" : ""}`} type="button" onClick={() => { void alternar(vehiculoMostrado.id); }} disabled={pendientes.has(vehiculoMostrado.id)} aria-pressed={favorito}>
+                <Icono nombre="corazon" tamano={19} />
+                <span>{favorito ? "En favoritos" : "Guardar y dar me gusta"}</span>
+              </button>
               <button className="boton boton--secundario boton--icono-texto" type="button" onClick={compartir}><Icono nombre="compartir" tamano={19} /><span className="sr-only">Compartir publicación</span></button>
             </div>
+            {errorFavorito && <p className="campo__error" role="alert">{errorFavorito}</p>}
             <button className="boton boton--terciario boton--ancho" type="button" onClick={() => setCierreAbierto(true)} disabled={cierreSolicitado}><Icono nombre="cierre" tamano={19} />{cierreSolicitado ? "Cierre propuesto" : "Proponer un cierre"}</button>
           </div>
 
           <div className="vendedor">
-            <span className="avatar avatar--grande">{vehiculo.vendedor.iniciales}</span>
+            <span className="avatar avatar--grande">{vehiculoMostrado.vendedor.iniciales}</span>
             <div>
-              <strong>{vehiculo.vendedor.nombre}</strong>
-              <span>{vehiculo.vendedor.tipo} · Desde {vehiculo.vendedor.miembroDesde}</span>
+              <strong>{vehiculoMostrado.vendedor.nombre}</strong>
+              <span>{vehiculoMostrado.vendedor.tipo} · Desde {vehiculoMostrado.vendedor.miembroDesde}</span>
             </div>
-            {vehiculo.vendedor.verificado && <span className="verificado" title="Identidad verificada"><Icono nombre="verificado" /><span className="sr-only">Identidad verificada</span></span>}
+            {vehiculoMostrado.vendedor.verificado && <span className="verificado" title="Identidad verificada"><Icono nombre="verificado" /><span className="sr-only">Identidad verificada</span></span>}
           </div>
           <div className="aviso-seguridad"><Icono nombre="escudo" /><p><strong>Coordina con cuidado.</strong> Car Market no procesa pagos ni custodia el vehículo. Verifica los documentos antes de acordar una entrega.</p></div>
           <button className="enlace-sutil" type="button" onClick={() => setReporteAbierto(true)}><Icono nombre="bandera" tamano={16} />Reportar publicación</button>
@@ -158,23 +226,25 @@ export function Detalle({ vehiculo, similares, guardados, gustados, onGuardar, o
       <div className="detalle__informacion">
         <section className="descripcion" aria-labelledby="descripcion-titulo">
           <h2 id="descripcion-titulo">Sobre este carro</h2>
-          <p>{vehiculo.descripcion}</p>
-          <h3>Equipamiento y detalles</h3>
-          <ul className="caracteristicas">
-            {vehiculo.caracteristicas.map((caracteristica) => <li key={caracteristica}><Icono nombre="check" tamano={17} />{caracteristica}</li>)}
-          </ul>
+          <p>{vehiculoMostrado.descripcion}</p>
+          {vehiculoMostrado.caracteristicas.length > 0 && (
+            <>
+              <h3>Equipamiento y detalles</h3>
+              <ul className="caracteristicas">{vehiculoMostrado.caracteristicas.map((caracteristica) => <li key={caracteristica}><Icono nombre="check" tamano={17} />{caracteristica}</li>)}</ul>
+            </>
+          )}
         </section>
         <section className="ficha" aria-labelledby="ficha-titulo">
           <h2 id="ficha-titulo">Ficha del vehículo</h2>
           <dl>
-            <div><dt>Marca</dt><dd>{vehiculo.marca}</dd></div>
-            <div><dt>Modelo</dt><dd>{vehiculo.modelo}</dd></div>
-            <div><dt>Año</dt><dd>{vehiculo.anio}</dd></div>
-            <div><dt>Color</dt><dd>{vehiculo.color}</dd></div>
-            <div><dt>Combustible</dt><dd>{vehiculo.combustible}</dd></div>
-            <div><dt>Transmisión</dt><dd>{vehiculo.transmision}</dd></div>
-            <div><dt>Condición</dt><dd>{vehiculo.condicion}</dd></div>
-            <div><dt>Publicación</dt><dd>Demostración</dd></div>
+            <div><dt>Marca</dt><dd>{vehiculoMostrado.marca}</dd></div>
+            <div><dt>Modelo</dt><dd>{vehiculoMostrado.modelo}</dd></div>
+            <div><dt>Año</dt><dd>{vehiculoMostrado.anio}</dd></div>
+            <div><dt>Color</dt><dd>{vehiculoMostrado.color}</dd></div>
+            <div><dt>Combustible</dt><dd>{combustibleDe(vehiculoMostrado)}</dd></div>
+            <div><dt>Transmisión</dt><dd>{transmisionDe(vehiculoMostrado)}</dd></div>
+            <div><dt>Condición</dt><dd>{condicionDe(vehiculoMostrado)}</dd></div>
+            <div><dt>Publicación</dt><dd>{real ? "Publicación" : etiquetaOrigen(vehiculoMostrado)}</dd></div>
           </dl>
         </section>
       </div>
@@ -183,17 +253,19 @@ export function Detalle({ vehiculo, similares, guardados, gustados, onGuardar, o
         <section className="similares" aria-labelledby="similares-titulo">
           <div className="seccion__cabecera"><h2 id="similares-titulo">También puedes explorar</h2><a href="#/">Ver todos <Icono nombre="flecha-derecha" tamano={17} /></a></div>
           <div className="cuadricula-vehiculos cuadricula-vehiculos--similares">
-            {similares.slice(0, 3).map((similar) => <TarjetaVehiculo key={similar.id} vehiculo={similar} guardado={guardados.has(similar.id)} gustado={gustados.has(similar.id)} onGuardar={onGuardar} onGustar={onGustar} />)}
+            {similares.slice(0, 3).map((similar) => <TarjetaVehiculo key={similar.id} vehiculo={similar} favorito={favoritoDe(similar.id)} onFavorito={alternar} />)}
           </div>
         </section>
       )}
 
-      <Dialogo abierto={zoomAbierto} titulo={`${titulo} · Foto ${fotoActiva + 1}`} onCerrar={() => setZoomAbierto(false)} variante="zoom">
-        <div className="zoom" onKeyDown={(event) => event.key === "ArrowRight" && cambiarFoto(1)}>
-          <img src={foto.src} srcSet={foto.srcSet} sizes="95vw" alt={foto.alt} />
-          {vehiculo.fotos.length > 1 && <div className="zoom__controles"><button className="boton boton--secundario" type="button" onClick={() => cambiarFoto(-1)}><Icono nombre="flecha-izquierda" />Anterior</button><span>{fotoActiva + 1} de {vehiculo.fotos.length}</span><button className="boton boton--secundario" type="button" onClick={() => cambiarFoto(1)}>Siguiente<Icono nombre="flecha-derecha" /></button></div>}
-        </div>
-      </Dialogo>
+      {foto && (
+        <Dialogo abierto={zoomAbierto} titulo={`${titulo} · Foto ${fotoActiva + 1}`} onCerrar={() => setZoomAbierto(false)} variante="zoom">
+          <div className="zoom" onKeyDown={(event) => event.key === "ArrowRight" && cambiarFoto(1)}>
+            <img src={foto.src} srcSet={foto.srcSet} sizes="95vw" alt={foto.alt} />
+            {totalFotos > 1 && <div className="zoom__controles"><button className="boton boton--secundario" type="button" onClick={() => cambiarFoto(-1)}><Icono nombre="flecha-izquierda" />Anterior</button><span>{fotoActiva + 1} de {totalFotos}</span><button className="boton boton--secundario" type="button" onClick={() => cambiarFoto(1)}>Siguiente<Icono nombre="flecha-derecha" /></button></div>}
+          </div>
+        </Dialogo>
+      )}
 
       <Dialogo abierto={cierreAbierto} titulo="Proponer un cierre" descripcion="Acuerden una fecha y un lugar seguro antes de entregar el carro." onCerrar={() => setCierreAbierto(false)}>
         <form className="formulario formulario--dialogo" onSubmit={solicitarCierre}>

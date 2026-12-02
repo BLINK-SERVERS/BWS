@@ -24,6 +24,9 @@ export function Dialogo({ abierto, titulo, descripcion, children, onCerrar, vari
     if (!abierto) return;
     const focoPrevio = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const overflowPrevio = document.body.style.overflow;
+    const fondo = [...document.querySelectorAll<HTMLElement>(".app-shell, .aviso")];
+    const inerciaPrevia = fondo.map((elemento) => elemento.inert);
+    fondo.forEach((elemento) => { elemento.inert = true; });
     document.body.style.overflow = "hidden";
 
     const enfocarPrimero = window.requestAnimationFrame(() => {
@@ -44,10 +47,14 @@ export function Dialogo({ abierto, titulo, descripcion, children, onCerrar, vari
       if (elementos.length === 0) return;
       const primero = elementos[0];
       const ultimo = elementos[elementos.length - 1];
-      if (event.shiftKey && document.activeElement === primero) {
+      const activo = document.activeElement;
+      if (!elementos.includes(activo as HTMLElement)) {
+        event.preventDefault();
+        (event.shiftKey ? ultimo : primero).focus();
+      } else if (event.shiftKey && activo === primero) {
         event.preventDefault();
         ultimo.focus();
-      } else if (!event.shiftKey && document.activeElement === ultimo) {
+      } else if (!event.shiftKey && activo === ultimo) {
         event.preventDefault();
         primero.focus();
       }
@@ -58,7 +65,9 @@ export function Dialogo({ abierto, titulo, descripcion, children, onCerrar, vari
       window.cancelAnimationFrame(enfocarPrimero);
       document.removeEventListener("keydown", alPresionarTecla);
       document.body.style.overflow = overflowPrevio;
-      focoPrevio?.focus();
+      fondo.forEach((elemento, indice) => { elemento.inert = inerciaPrevia[indice] ?? false; });
+      if (focoPrevio?.isConnected) focoPrevio.focus();
+      else document.getElementById("contenido")?.focus();
     };
   }, [abierto]);
 

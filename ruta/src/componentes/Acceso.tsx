@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import type { Usuario } from "../datos/auth";
 import { crearCuenta, entrarEnCuenta } from "../datos/auth";
 import { Icono } from "./Icono";
@@ -11,6 +11,23 @@ interface AccesoProps {
 
 type Modo = "ingreso" | "registro";
 
+function partesDeRuta(): { base: string; params: URLSearchParams } {
+  const [base = "", consulta = ""] = window.location.hash.slice(1).split("?");
+  return { base, params: new URLSearchParams(consulta) };
+}
+
+function modoDeRuta(): Modo {
+  return partesDeRuta().params.get("modo") === "registro" ? "registro" : "ingreso";
+}
+
+function limpiarModoDeRuta() {
+  const { base, params } = partesDeRuta();
+  if (!params.has("modo")) return;
+  params.delete("modo");
+  const consulta = params.toString();
+  window.history.replaceState(null, "", consulta ? `#${base}?${consulta}` : `#${base}`);
+}
+
 function mensajeDe(error: unknown): string {
   return error instanceof Error ? error.message : "No pudimos completar la operación. Inténtalo de nuevo.";
 }
@@ -20,7 +37,7 @@ function correoValido(correo: string): boolean {
 }
 
 export function Acceso({ comprobando, errorSesion, onAutenticado }: AccesoProps) {
-  const [modo, setModo] = useState<Modo>("ingreso");
+  const [modo, setModo] = useState<Modo>(modoDeRuta);
   const [nombre, setNombre] = useState("");
   const [correo, setCorreo] = useState("");
   const [ciudad, setCiudad] = useState("Maracaibo");
@@ -29,7 +46,20 @@ export function Acceso({ comprobando, errorSesion, onAutenticado }: AccesoProps)
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
 
+  useEffect(() => {
+    function alCambiarRuta() {
+      setModo(modoDeRuta());
+    }
+    window.addEventListener("hashchange", alCambiarRuta);
+    return () => window.removeEventListener("hashchange", alCambiarRuta);
+  }, []);
+
   function cambiarModo(siguiente: Modo) {
+    const { base, params } = partesDeRuta();
+    if (siguiente === "registro") params.set("modo", "registro");
+    else params.delete("modo");
+    const consulta = params.toString();
+    window.location.hash = consulta ? `${base}?${consulta}` : base;
     setModo(siguiente);
     setClave("");
     setVerClave(false);
@@ -58,6 +88,7 @@ export function Acceso({ comprobando, errorSesion, onAutenticado }: AccesoProps)
       const usuario = modo === "registro"
         ? await crearCuenta({ nombre: nombre.trim(), correo: correoNormalizado, ciudad, clave })
         : await entrarEnCuenta({ correo: correoNormalizado, clave });
+      limpiarModoDeRuta();
       onAutenticado(usuario);
     } catch (fallo) {
       setError(mensajeDe(fallo));
@@ -75,7 +106,7 @@ export function Acceso({ comprobando, errorSesion, onAutenticado }: AccesoProps)
       <header className="pagina__cabecera">
         <p className="eyebrow">Tu cuenta Car Market</p>
         <h1>{modo === "registro" ? "Crea tu cuenta en Car Market." : "Qué bueno verte de nuevo."}</h1>
-        <p>Tu cuenta se guarda en el servidor. El catálogo, las publicaciones y el chat de este piloto siguen siendo demostración.</p>
+        <p>Tu cuenta se guarda en el servidor. Las publicaciones y el chat son reales; los ejemplos están marcados y no están a la venta.</p>
       </header>
 
       <div className="acceso__marco">
@@ -85,9 +116,9 @@ export function Acceso({ comprobando, errorSesion, onAutenticado }: AccesoProps)
           <ul>
             <li><Icono nombre="escudo" tamano={20} /><span>Sesión privada y contraseña protegida.</span></li>
             <li><Icono nombre="ubicacion" tamano={20} /><span>Perfil para Maracaibo o San Francisco.</span></li>
-            <li><Icono nombre="privacidad" tamano={20} /><span>Este piloto no captura cédula ni selfie.</span></li>
+            <li><Icono nombre="privacidad" tamano={20} /><span>KYC privado con revisión manual.</span></li>
           </ul>
-          <p>Más adelante podrás verificar tu identidad y sincronizar tus publicaciones.</p>
+          <p>Verifica tu identidad desde tu perfil. Tus documentos no aparecen en el catálogo.</p>
         </aside>
 
         <section className="acceso__formulario" aria-labelledby="acceso-titulo">

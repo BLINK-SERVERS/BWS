@@ -5,7 +5,6 @@ export const filtrosIniciales: Filtros = {
   marca: "",
   modelo: "",
   ciudad: "",
-  tipo: "",
   combustible: "",
   transmision: "",
   condicion: "",
@@ -44,7 +43,6 @@ export function aplicarFiltros(vehiculos: Vehiculo[], filtros: Filtros): Vehicul
     if (filtros.marca && vehiculo.marca !== filtros.marca) return false;
     if (filtros.modelo && vehiculo.modelo !== filtros.modelo) return false;
     if (filtros.ciudad && vehiculo.ciudad !== filtros.ciudad) return false;
-    if (filtros.tipo && vehiculo.tipo !== filtros.tipo) return false;
     if (filtros.combustible && vehiculo.combustible !== filtros.combustible) return false;
     if (filtros.transmision && vehiculo.transmision !== filtros.transmision) return false;
     if (filtros.condicion && vehiculo.condicion !== filtros.condicion) return false;
@@ -65,7 +63,7 @@ export function ordenarVehiculos(vehiculos: Vehiculo[], orden: Orden): Vehiculo[
     if (orden === "precio-desc") return b.precio - a.precio;
     if (orden === "anio-desc") return b.anio - a.anio;
     if (orden === "km-asc") return a.kilometraje - b.kilometraje;
-    return b.publicadoEn - a.publicadoEn;
+    return Date.parse(b.publicadoEn) - Date.parse(a.publicadoEn);
   });
 }
 

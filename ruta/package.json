@@ -15,6 +15,9 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.mjs",
     "test:auth": "node tests/auth-api.mjs",
+    "test:servicios": "node tests/servicios-api.mjs",
+    "test:social-chat-db": "node tests/social-chat-db.mjs",
+    "test:kyc-db": "node tests/kyc-db.mjs",
     "test:browser": "node tests/navegador.mjs"
   },
   "dependencies": {

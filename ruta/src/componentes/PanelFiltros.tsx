@@ -8,11 +8,53 @@ interface PanelFiltrosProps {
   onChange: (filtros: Filtros) => void;
   onAplicar: () => void;
   onLimpiar: () => void;
+  modo?: "completo" | "feed";
+  desde?: string;
+  onDesdeChange?: (valor: string) => void;
 }
 
-export function PanelFiltros({ filtros, onChange, onAplicar, onLimpiar }: PanelFiltrosProps) {
+export function PanelFiltros({ filtros, onChange, onAplicar, onLimpiar, modo = "completo", desde = "", onDesdeChange }: PanelFiltrosProps) {
   const modelos = filtros.marca ? modelosPorMarca(filtros.marca) : [];
   const cambiar = (clave: keyof Filtros, valor: string | boolean) => onChange({ ...filtros, [clave]: valor });
+
+  if (modo === "feed") {
+    return (
+      <div className="filtros">
+        <div className="filtros__cuerpo">
+          <div className="filtros__grupo">
+            <h3>Publicaciones</h3>
+            <label className="campo">
+              <span>Marca</span>
+              <select value={filtros.marca} onChange={(event) => onChange({ ...filtros, marca: event.target.value, modelo: "" })}>
+                <option value="">Todas las marcas</option>
+                {marcas.map((marca) => <option key={marca} value={marca}>{marca}</option>)}
+              </select>
+            </label>
+            <label className="campo">
+              <span>Ciudad</span>
+              <select value={filtros.ciudad} onChange={(event) => cambiar("ciudad", event.target.value)}>
+                <option value="">Todas las ciudades</option>
+                <option value="Maracaibo">Maracaibo</option>
+                <option value="San Francisco">San Francisco</option>
+              </select>
+            </label>
+            <label className="campo">
+              <span>Precio máximo</span>
+              <div className="campo__prefijo"><span>$</span><input type="number" min="0.01" step="100" inputMode="decimal" placeholder="Sin límite" value={filtros.precioMax} onChange={(event) => cambiar("precioMax", event.target.value)} /></div>
+            </label>
+            <label className="campo">
+              <span>Publicadas desde</span>
+              <input type="date" value={desde} onChange={(event) => onDesdeChange?.(event.target.value)} />
+            </label>
+          </div>
+        </div>
+        <footer className="filtros__acciones">
+          <button className="boton boton--secundario" type="button" onClick={onLimpiar} disabled={JSON.stringify(filtros) === JSON.stringify(filtrosIniciales)}>Limpiar</button>
+          <button className="boton boton--primario" type="button" onClick={onAplicar}><Icono nombre="filtro" tamano={19} />Ver resultados</button>
+        </footer>
+      </div>
+    );
+  }
 
   return (
     <div className="filtros">
@@ -35,22 +77,13 @@ export function PanelFiltros({ filtros, onChange, onAplicar, onLimpiar }: PanelF
               </select>
             </label>
           </div>
-          <div className="campos-2">
-            <label className="campo">
-              <span>Tipo de carro</span>
-              <select value={filtros.tipo} onChange={(event) => cambiar("tipo", event.target.value)}>
-                <option value="">Todos</option>
-                {["Sedán", "SUV", "Hatchback", "Pickup"].map((tipo) => <option key={tipo} value={tipo}>{tipo}</option>)}
-              </select>
-            </label>
-            <label className="campo">
-              <span>Condición</span>
-              <select value={filtros.condicion} onChange={(event) => cambiar("condicion", event.target.value)}>
-                <option value="">Cualquiera</option>
-                {["Excelente", "Muy buena", "Buena"].map((condicion) => <option key={condicion} value={condicion}>{condicion}</option>)}
-              </select>
-            </label>
-          </div>
+          <label className="campo">
+            <span>Condición</span>
+            <select value={filtros.condicion} onChange={(event) => cambiar("condicion", event.target.value)}>
+              <option value="">Cualquiera</option>
+              {["Excelente", "Muy buena", "Buena"].map((condicion) => <option key={condicion} value={condicion}>{condicion}</option>)}
+            </select>
+          </label>
         </div>
 
         <div className="filtros__grupo">

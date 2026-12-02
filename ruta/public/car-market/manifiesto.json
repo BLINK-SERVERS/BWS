@@ -1,0 +1,451 @@
+{
+  "proyecto": "Car Market",
+  "alcance": "/home/prodz/Documentos/BWS/ruta/public/car-market",
+  "inventario": {
+    "svg": 9,
+    "png": 18,
+    "total": 27
+  },
+  "fuente_marca": {
+    "familia": "Samsung Sharp Sans",
+    "peso": 700,
+    "archivo": "/home/prodz/.local/share/fonts/car-market/SamsungSharpSansBd.ttf",
+    "sha256": "8afe75b8d141ab69e45a88ebbc08c1dd38d2bee87edda41b71a33e31f09bdaac",
+    "texto": "car market",
+    "letter_spacing_em": -0.055,
+    "letter_spacing_px": -7.04,
+    "conversion": "Contornos Pango/Cairo; sin elementos text ni dependencias de fuente."
+  },
+  "geometria": {
+    "referencia_bolsa": "/home/prodz/.qoder/tmp/-home-prodz-Documentos-BWS/images/dc164efd-8155-4d62-9a38-6d851fe2573a/9d4e0ff0-1920-4ee5-848a-24b64d20a9f8.jpg",
+    "cuerpo_path": "M157 60.5 H341 Q344.5 60.5 344.5 64 V242.5 C344.5 255 334 266.5 321 266.5 H176 C163 266.5 153.5 255 153.5 242.5 V64 Q153.5 60.5 157 60.5 Z",
+    "cuerpo_sha256": "33d5531f452ef00f4c9a238f62829d3b522111347930b40727f046782ec26bc6",
+    "manija_path": "M192 64.25 C192 54.25 205 17 249 17 C293 17 306 54.25 306 64.25 L292.75 64 C292.75 44.375 269.875 27.875 249 27.875 C228.125 27.875 205.25 44.375 205.25 64 Z",
+    "manija_sha256": "59165a383f272780172592ec77e87163ea19ab26bb47ef52d6fd37f2bf035ee8",
+    "nota": "La bolsa, la manija y el nombre permanecen intactos en los nueve SVG.",
+    "carro": {
+      "referencia": "/home/prodz/.qoder/tmp/-home-prodz-Documentos-BWS/images/dc164efd-8155-4d62-9a38-6d851fe2573a/a0200409-ae62-42cb-8cc5-57e7279db5b1.jpg",
+      "referencia_sha256": "d9d6a0c614367a59b8158c68167f33a73223f87c91d96427dfd1593857fb1db6",
+      "contornos": 5,
+      "car_path_sha256": "5715d7bdeab679248ddd1865d4e298eb530caf2b39cbff760db9a49db35d1fe9",
+      "transform": "translate(145.705 75.55) scale(0.21)",
+      "metodo": "Cinco contornos vectorizados de la silueta lateral: carrocería, ruedas y ventanas.",
+      "iou_umbral_128": 0.9964179496869814
+    }
+  },
+  "wordmark": {
+    "fuente_size_px": 128,
+    "peso": 700,
+    "tracking_em": -0.055,
+    "tracking_px": -7.04,
+    "avance_logico_sin_tracking_px": 720,
+    "avance_logico_con_tracking_px": 656.6396484375,
+    "reduccion_avance_px": 63.3603515625,
+    "bbox_contornos_px": [
+      650.828125,
+      101.078125
+    ],
+    "path_por_lockup": 1,
+    "wordmark_path_sha256": "9e023a4c3ff38adaaac720224295aa22b94aa87e79aa5d0f2a77261019d27c81",
+    "wordmarks_claro_oscuro_identicos": true,
+    "transform_icono": "translate(178.513226 107.106000) scale(1.35)",
+    "transform_wordmark": "translate(560.051386 183.937340) scale(1.208929358)",
+    "escala_visual_icono": 1.35,
+    "separacion_icono_texto": 80,
+    "bbox_horizontal_conjunto": [
+      260.9636663377031,
+      1354.676893662297
+    ],
+    "centro_x_conjunto": 800,
+    "transform_conjunto": "translate(7.820280 0)",
+    "lienzo": [
+      1600,
+      560
+    ]
+  },
+  "render": {
+    "herramienta": "Sharp 0.35.4 con librsvg 2.62.91",
+    "supersampling": "2x iconos y lockups; 8x favicons",
+    "redimensionado": "Lanczos3",
+    "perfil_png": "sRGB built-in, ICC de 480 bytes",
+    "densidad_png_dpi": 72,
+    "modo_png": "RGBA, 8 bits por canal",
+    "fondos_exactos": "En favicon-claro-16.png, favicon-oscuro-16.png las esquinas difieren hasta un nivel por canal por el remuestreo.",
+    "vistas_divididas": "Composición Sharp de las mitades finales ya renderizadas con supersampling; sin reescalado posterior.",
+    "favicon_adaptable": "Conserva prefers-color-scheme: light/dark con CSS interno simplificado."
+  },
+  "contraste": {
+    "nota": "Silueta con degradado gris oscuro sobre bolsa clara y gris claro sobre bolsa oscura; ventanas y espacios de las ruedas muestran la bolsa."
+  },
+  "verificaciones": {
+    "svg_decode": "9/9",
+    "svg_sin_text": true,
+    "svg_sin_scripts": true,
+    "svg_sin_imagenes": true,
+    "svg_sin_foreignObject": true,
+    "svg_sin_recursos_externos": true,
+    "svg_ids_unicos": true,
+    "svg_referencias_internas_resueltas": true,
+    "manija_literal": "9/9",
+    "cuerpo_literal": "9/9",
+    "wordmark_contornos_sin_text": true,
+    "tracking_negativo_medido": true,
+    "lockup_centrado_en_1600": true,
+    "png_decode": "18/18",
+    "png_dimensiones": "18/18",
+    "png_rgba_8bits": "18/18",
+    "png_srgb_icc": "18/18",
+    "png_densidad_72dpi": "18/18",
+    "png_esquinas_exactas": "En favicon-claro-16.png, favicon-oscuro-16.png las esquinas difieren hasta un nivel por canal por el remuestreo.",
+    "png_sin_clipping": true,
+    "bbox_alpha_isotipos": {
+      "isotipo-claro-1024.png": [
+        142,
+        68,
+        884,
+        1004
+      ],
+      "isotipo-oscuro-1024.png": [
+        136,
+        68,
+        890,
+        1010
+      ]
+    },
+    "revision_visual": {
+      "vista_dividida": true,
+      "vista_dividida_lockup": true,
+      "favicons_claros_16_32_48": true,
+      "favicons_oscuros_16_32_48": true,
+      "app_icons_192": true
+    },
+    "manija_referencia": {
+      "inspeccion_400_por_ciento": true,
+      "iou": null,
+      "motivo": "La referencia es una imagen raster sin máscara segmentada ni registro validado; se comparó visualmente a 400% sin inventar una cifra de IoU."
+    },
+    "continuidad_carro": {
+      "metodo": "Posición, tangente y curvatura de las uniones Bézier serializadas de los cinco contornos.",
+      "juntas": 215,
+      "delta_posicion_max": 0,
+      "delta_angulo_grados_max": 0.000024899713831461257,
+      "delta_curvatura_max": 3.7499516392092147e-7,
+      "min_tangente": 8.37024926030664,
+      "unidades": "coordenadas originales de la imagen de referencia"
+    },
+    "vistas_divididas": "Las dos mitades coinciden píxel por píxel con sus PNG de origen.",
+    "carro_lateral_literal": "9/9"
+  },
+  "archivos": [
+    {
+      "ruta": "/home/prodz/Documentos/BWS/ruta/public/car-market/isotipo-claro.svg",
+      "tipo": "SVG",
+      "ancho": 1024,
+      "alto": 1024,
+      "viewBox": "0 0 256 256",
+      "sha256": "7c7f0a62b7e3ac25b3e927b6b08d3b745dcae08091666c86d7f6342b2b440878"
+    },
+    {
+      "ruta": "/home/prodz/Documentos/BWS/ruta/public/car-market/isotipo-oscuro.svg",
+      "tipo": "SVG",
+      "ancho": 1024,
+      "alto": 1024,
+      "viewBox": "0 0 256 256",
+      "sha256": "570cedab226c323495a68296ac527e58cf8ecb258205c922fce3a972af6a6dbb"
+    },
+    {
+      "ruta": "/home/prodz/Documentos/BWS/ruta/public/car-market/app-icon-claro.svg",
+      "tipo": "SVG",
+      "ancho": 1024,
+      "alto": 1024,
+      "viewBox": "0 0 256 256",
+      "sha256": "b36c4d3f354edcc41a56ebf81d3e9067a86ac1d717d72d464b30c08e5eee2d5d"
+    },
+    {
+      "ruta": "/home/prodz/Documentos/BWS/ruta/public/car-market/app-icon-oscuro.svg",
+      "tipo": "SVG",
+      "ancho": 1024,
+      "alto": 1024,
+      "viewBox": "0 0 256 256",
+      "sha256": "7719f56bdcb0f74b49d2a0b7733dfa7ed7b80d9b27e98f815127d42f69ed03ec"
+    },
+    {
+      "ruta": "/home/prodz/Documentos/BWS/ruta/public/car-market/lockup-claro.svg",
+      "tipo": "SVG",
+      "ancho": 1600,
+      "alto": 560,
+      "viewBox": "0 0 1600 560",
+      "sha256": "a4bdf4f34e2dc5ac5b739740aefb31a4b808dc33a5ba5d98a815879b1f16655c"
+    },
+    {
+      "ruta": "/home/prodz/Documentos/BWS/ruta/public/car-market/lockup-oscuro.svg",
+      "tipo": "SVG",
+      "ancho": 1600,
+      "alto": 560,
+      "viewBox": "0 0 1600 560",
+      "sha256": "18311399c66d57673d635c32f7c75208add98be78ebba5115d42cb42efbb2234"
+    },
+    {
+      "ruta": "/home/prodz/Documentos/BWS/ruta/public/car-market/favicon-adaptable.svg",
+      "tipo": "SVG",
+      "ancho": 32,
+      "alto": 32,
+      "viewBox": "0 0 256 256",
+      "sha256": "ee993cac7211b740c1e565294e88b4d89adb8eec8a0b1385b3aba59bd75cd420"
+    },
+    {
+      "ruta": "/home/prodz/Documentos/BWS/ruta/public/car-market/favicon-claro.svg",
+      "tipo": "SVG",
+      "ancho": 32,
+      "alto": 32,
+      "viewBox": "0 0 256 256",
+      "sha256": "a02e8a1552b4ecf8fd63b55bf912972c0669189aea79a4da797f7eb711863bfd"
+    },
+    {
+      "ruta": "/home/prodz/Documentos/BWS/ruta/public/car-market/favicon-oscuro.svg",
+      "tipo": "SVG",
+      "ancho": 32,
+      "alto": 32,
+      "viewBox": "0 0 256 256",
+      "sha256": "2a9e30623c8283142454bb0d26b1c706facb723a3d45b7fb3f5e5aac6147f8ec"
+    },
+    {
+      "ruta": "/home/prodz/Documentos/BWS/ruta/public/car-market/app-icon-claro-1024.png",
+      "tipo": "PNG",
+      "ancho": 1024,
+      "alto": 1024,
+      "modo": "RGBA 8 bits",
+      "espacio_color": "sRGB",
+      "perfil_icc": "sRGB built-in, 480 bytes",
+      "densidad_dpi": 72,
+      "fondo": "#FFFFFF",
+      "supersampling": "2x",
+      "sha256": "70af006a9748386eceb78eb5a46fe20edf9012032af1c40d05fd0ad03490b1d1"
+    },
+    {
+      "ruta": "/home/prodz/Documentos/BWS/ruta/public/car-market/app-icon-claro-512.png",
+      "tipo": "PNG",
+      "ancho": 512,
+      "alto": 512,
+      "modo": "RGBA 8 bits",
+      "espacio_color": "sRGB",
+      "perfil_icc": "sRGB built-in, 480 bytes",
+      "densidad_dpi": 72,
+      "fondo": "#FFFFFF",
+      "supersampling": "2x",
+      "sha256": "77337fce5f88899932d9928c1f9eeabe23fb24a031f5afbc6d19c245cd893688"
+    },
+    {
+      "ruta": "/home/prodz/Documentos/BWS/ruta/public/car-market/app-icon-claro-192.png",
+      "tipo": "PNG",
+      "ancho": 192,
+      "alto": 192,
+      "modo": "RGBA 8 bits",
+      "espacio_color": "sRGB",
+      "perfil_icc": "sRGB built-in, 480 bytes",
+      "densidad_dpi": 72,
+      "fondo": "#FFFFFF",
+      "supersampling": "2x",
+      "sha256": "16d52d0972e16150dde5ecbfb1b6a012696e1a3203f9b07c6ee092a891e07353"
+    },
+    {
+      "ruta": "/home/prodz/Documentos/BWS/ruta/public/car-market/app-icon-oscuro-1024.png",
+      "tipo": "PNG",
+      "ancho": 1024,
+      "alto": 1024,
+      "modo": "RGBA 8 bits",
+      "espacio_color": "sRGB",
+      "perfil_icc": "sRGB built-in, 480 bytes",
+      "densidad_dpi": 72,
+      "fondo": "#000000",
+      "supersampling": "2x",
+      "sha256": "a0a97a5805938e35c910bf2fe53d2d6efac36703d841971f763bb18c18c07ccd"
+    },
+    {
+      "ruta": "/home/prodz/Documentos/BWS/ruta/public/car-market/app-icon-oscuro-512.png",
+      "tipo": "PNG",
+      "ancho": 512,
+      "alto": 512,
+      "modo": "RGBA 8 bits",
+      "espacio_color": "sRGB",
+      "perfil_icc": "sRGB built-in, 480 bytes",
+      "densidad_dpi": 72,
+      "fondo": "#000000",
+      "supersampling": "2x",
+      "sha256": "3ff27e7aac816f0b257d05ca420adcd7c00b16e32765c6c25dc79f1f0f476b1d"
+    },
+    {
+      "ruta": "/home/prodz/Documentos/BWS/ruta/public/car-market/app-icon-oscuro-192.png",
+      "tipo": "PNG",
+      "ancho": 192,
+      "alto": 192,
+      "modo": "RGBA 8 bits",
+      "espacio_color": "sRGB",
+      "perfil_icc": "sRGB built-in, 480 bytes",
+      "densidad_dpi": 72,
+      "fondo": "#000000",
+      "supersampling": "2x",
+      "sha256": "61fa8c9725770ec4ed9ef597e9e6560cb705bc38c4ce90f1503366497dde4e9c"
+    },
+    {
+      "ruta": "/home/prodz/Documentos/BWS/ruta/public/car-market/isotipo-claro-1024.png",
+      "tipo": "PNG",
+      "ancho": 1024,
+      "alto": 1024,
+      "modo": "RGBA 8 bits",
+      "espacio_color": "sRGB",
+      "perfil_icc": "sRGB built-in, 480 bytes",
+      "densidad_dpi": 72,
+      "fondo": "transparente",
+      "supersampling": "2x",
+      "sha256": "d5e633491a1ceb1eb3512372f02d01d86963c932d57ca034b097fb19ff0a67c7"
+    },
+    {
+      "ruta": "/home/prodz/Documentos/BWS/ruta/public/car-market/isotipo-oscuro-1024.png",
+      "tipo": "PNG",
+      "ancho": 1024,
+      "alto": 1024,
+      "modo": "RGBA 8 bits",
+      "espacio_color": "sRGB",
+      "perfil_icc": "sRGB built-in, 480 bytes",
+      "densidad_dpi": 72,
+      "fondo": "transparente",
+      "supersampling": "2x",
+      "sha256": "243b0e72b0d5e2a7ac491d1e628fe9f8df879c3f16d74a213f4aaa83740e377d"
+    },
+    {
+      "ruta": "/home/prodz/Documentos/BWS/ruta/public/car-market/lockup-claro-1600.png",
+      "tipo": "PNG",
+      "ancho": 1600,
+      "alto": 560,
+      "modo": "RGBA 8 bits",
+      "espacio_color": "sRGB",
+      "perfil_icc": "sRGB built-in, 480 bytes",
+      "densidad_dpi": 72,
+      "fondo": "#FFFFFF",
+      "supersampling": "2x",
+      "sha256": "05f7b772a1e1f185d4670e7110580d717100d0d2ebe5c59ee72a1acf7c25879c"
+    },
+    {
+      "ruta": "/home/prodz/Documentos/BWS/ruta/public/car-market/lockup-oscuro-1600.png",
+      "tipo": "PNG",
+      "ancho": 1600,
+      "alto": 560,
+      "modo": "RGBA 8 bits",
+      "espacio_color": "sRGB",
+      "perfil_icc": "sRGB built-in, 480 bytes",
+      "densidad_dpi": 72,
+      "fondo": "#000000",
+      "supersampling": "2x",
+      "sha256": "b8a0af96b39228fb71908334b9d7b455366abd6148209738099d7bdeef864b83"
+    },
+    {
+      "ruta": "/home/prodz/Documentos/BWS/ruta/public/car-market/favicon-claro-16.png",
+      "tipo": "PNG",
+      "ancho": 16,
+      "alto": 16,
+      "modo": "RGBA 8 bits",
+      "espacio_color": "sRGB",
+      "perfil_icc": "sRGB built-in, 480 bytes",
+      "densidad_dpi": 72,
+      "fondo": "#FFFFFF",
+      "supersampling": "8x",
+      "sha256": "bd10bcdafcf6a4c4dd9f77eb26f8b8dce7a1bb177e33ab7998aa6278c77114e3"
+    },
+    {
+      "ruta": "/home/prodz/Documentos/BWS/ruta/public/car-market/favicon-claro-32.png",
+      "tipo": "PNG",
+      "ancho": 32,
+      "alto": 32,
+      "modo": "RGBA 8 bits",
+      "espacio_color": "sRGB",
+      "perfil_icc": "sRGB built-in, 480 bytes",
+      "densidad_dpi": 72,
+      "fondo": "#FFFFFF",
+      "supersampling": "8x",
+      "sha256": "8e69474e9e491bb1a6edd74ae365f882f041d60f652f3d07eac2428fc48fcc93"
+    },
+    {
+      "ruta": "/home/prodz/Documentos/BWS/ruta/public/car-market/favicon-claro-48.png",
+      "tipo": "PNG",
+      "ancho": 48,
+      "alto": 48,
+      "modo": "RGBA 8 bits",
+      "espacio_color": "sRGB",
+      "perfil_icc": "sRGB built-in, 480 bytes",
+      "densidad_dpi": 72,
+      "fondo": "#FFFFFF",
+      "supersampling": "8x",
+      "sha256": "2581b7aa40d37a0811d3e0ad1051902bc9445dce67c79b5a48b391af2975eace"
+    },
+    {
+      "ruta": "/home/prodz/Documentos/BWS/ruta/public/car-market/favicon-oscuro-16.png",
+      "tipo": "PNG",
+      "ancho": 16,
+      "alto": 16,
+      "modo": "RGBA 8 bits",
+      "espacio_color": "sRGB",
+      "perfil_icc": "sRGB built-in, 480 bytes",
+      "densidad_dpi": 72,
+      "fondo": "#000000",
+      "supersampling": "8x",
+      "sha256": "d1b60efcdd4a844cf382d214ffa192f050a8d6c0e64cfbdaccf70c30bc83ea0e"
+    },
+    {
+      "ruta": "/home/prodz/Documentos/BWS/ruta/public/car-market/favicon-oscuro-32.png",
+      "tipo": "PNG",
+      "ancho": 32,
+      "alto": 32,
+      "modo": "RGBA 8 bits",
+      "espacio_color": "sRGB",
+      "perfil_icc": "sRGB built-in, 480 bytes",
+      "densidad_dpi": 72,
+      "fondo": "#000000",
+      "supersampling": "8x",
+      "sha256": "5c331691ad2a530d2745ec43122c4a813bfca8bdcec9688b1da1f40571acf9ee"
+    },
+    {
+      "ruta": "/home/prodz/Documentos/BWS/ruta/public/car-market/favicon-oscuro-48.png",
+      "tipo": "PNG",
+      "ancho": 48,
+      "alto": 48,
+      "modo": "RGBA 8 bits",
+      "espacio_color": "sRGB",
+      "perfil_icc": "sRGB built-in, 480 bytes",
+      "densidad_dpi": 72,
+      "fondo": "#000000",
+      "supersampling": "8x",
+      "sha256": "9926a42e03dba41ba473db438f0495839aaddbdaf5bcf01a7776666454e55b05"
+    },
+    {
+      "ruta": "/home/prodz/Documentos/BWS/ruta/public/car-market/vista-dividida.png",
+      "tipo": "PNG",
+      "ancho": 2048,
+      "alto": 1024,
+      "modo": "RGBA 8 bits",
+      "espacio_color": "sRGB",
+      "perfil_icc": "sRGB built-in, 480 bytes",
+      "densidad_dpi": 72,
+      "fondo": "mitad #FFFFFF, mitad #000000",
+      "supersampling": "Mitades finales a 2x; composición sin reescalado",
+      "sha256": "35fe0e51980bee1d1bc97001e11363264e231541f45b903396fd547c73db42e5"
+    },
+    {
+      "ruta": "/home/prodz/Documentos/BWS/ruta/public/car-market/vista-dividida-lockup.png",
+      "tipo": "PNG",
+      "ancho": 3200,
+      "alto": 560,
+      "modo": "RGBA 8 bits",
+      "espacio_color": "sRGB",
+      "perfil_icc": "sRGB built-in, 480 bytes",
+      "densidad_dpi": 72,
+      "fondo": "mitad #FFFFFF, mitad #000000",
+      "supersampling": "Mitades finales a 2x; composición sin reescalado",
+      "sha256": "0be842514bcdeec5ed52b7a7438a2ded26978f949a8e091a461efac389ad8f21"
+    }
+  ],
+  "referencia_auto": {
+    "imagen": "/home/prodz/.qoder/tmp/-home-prodz-Documentos-BWS/images/dc164efd-8155-4d62-9a38-6d851fe2573a/a0200409-ae62-42cb-8cc5-57e7279db5b1.jpg",
+    "descripcion": "Silueta lateral proporcionada por el usuario; sin marca ni emblema."
+  }
+}

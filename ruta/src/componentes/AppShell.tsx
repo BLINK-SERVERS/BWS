@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Icono } from "./Icono";
 import type { IconoNombre } from "./Icono";
 import { Marca } from "./Marca";
@@ -61,61 +61,6 @@ function textoTema(tema: Tema): string {
 export function AppShell({ children, ruta, noLeidos, tema, usuario, onCambiarTema }: AppShellProps) {
   const activa = seccionActiva(ruta);
   const explorando = ruta.split("?")[0] === "/";
-  const [barraVisible, setBarraVisible] = useState(true);
-  const barraOculta = explorando && !barraVisible;
-
-  useEffect(() => {
-    setBarraVisible(true);
-    if (!explorando) return;
-
-    let posicion = window.scrollY;
-    let desplazamiento = 0;
-    let visible = true;
-    let enfocadoDentro = false;
-
-    function mostrar(siguiente: boolean) {
-      if (visible === siguiente) return;
-      visible = siguiente;
-      setBarraVisible(siguiente);
-    }
-
-    function alDesplazar() {
-      const actual = window.scrollY;
-      if (enfocadoDentro) {
-        posicion = actual;
-        mostrar(true);
-        return;
-      }
-      desplazamiento += actual - posicion;
-      posicion = actual;
-
-      if (actual <= 48) {
-        mostrar(true);
-        desplazamiento = 0;
-      } else if (desplazamiento > 8) {
-        mostrar(false);
-        desplazamiento = 0;
-      } else if (desplazamiento < -8) {
-        mostrar(true);
-        desplazamiento = 0;
-      }
-    }
-
-    function alCambiarFoco(evento: FocusEvent) {
-      if (!(evento.target instanceof Node)) return;
-      const barra = document.querySelector(".barra-superior");
-      enfocadoDentro = evento.type === "focusin" && Boolean(barra?.contains(evento.target));
-    }
-
-    window.addEventListener("scroll", alDesplazar, { passive: true });
-    document.addEventListener("focusin", alCambiarFoco);
-    document.addEventListener("focusout", alCambiarFoco);
-    return () => {
-      window.removeEventListener("scroll", alDesplazar);
-      document.removeEventListener("focusin", alCambiarFoco);
-      document.removeEventListener("focusout", alCambiarFoco);
-    };
-  }, [explorando]);
 
   return (
     <div className="app-shell">
@@ -149,7 +94,7 @@ export function AppShell({ children, ruta, noLeidos, tema, usuario, onCambiarTem
         <div className="barra-lateral__pie">
           <div className="indicador-demo">
             <span className="indicador-demo__punto" />
-            Cuentas reales · catálogo de demostración
+            Cuentas y publicaciones en el servidor
           </div>
           <button className="tema-lateral" type="button" onClick={onCambiarTema} aria-label={`Cambiar tema. Actual: ${textoTema(tema)}`}>
             <Icono nombre={iconoTema(tema)} />
@@ -161,33 +106,35 @@ export function AppShell({ children, ruta, noLeidos, tema, usuario, onCambiarTem
       </aside>
 
       <div className="columna-principal">
-        <header className={`barra-superior ${barraOculta ? "barra-superior--oculta" : ""}`} data-oculta={barraOculta ? "true" : undefined}>
-          <div className="barra-superior__marca">
-            <Marca compacta />
-          </div>
-          <div className="barra-superior__ruta">
-            <span>Car Market</span>
-            <Icono nombre="chevron-derecha" tamano={16} />
-            <strong>{tituloRuta(ruta)}</strong>
-          </div>
-          <div className="barra-superior__acciones">
-            <button className="boton-icono barra-superior__tema" type="button" onClick={onCambiarTema} aria-label={`Cambiar tema. Actual: ${textoTema(tema)}`} title={textoTema(tema)}>
-              <Icono nombre={iconoTema(tema)} />
-            </button>
-            <a className="boton-icono" href="#/chat" aria-label={`Abrir chat${noLeidos ? `, ${noLeidos} mensajes sin leer` : ""}`}>
-              <Icono nombre="campana" />
-              {noLeidos > 0 && <span className="punto-notificacion" />}
-            </a>
-            <a className="avatar avatar--pequeno barra-superior__perfil" href="#/perfil" aria-label={usuario ? `Abrir el perfil de ${usuario.nombre}` : "Entrar a tu cuenta"}>{usuario ? iniciales(usuario.nombre) : "TÚ"}</a>
-          </div>
-        </header>
+        {!explorando && (
+          <header className="barra-superior">
+            <div className="barra-superior__marca">
+              <Marca compacta />
+            </div>
+            <div className="barra-superior__ruta">
+              <span>Car Market</span>
+              <Icono nombre="chevron-derecha" tamano={16} />
+              <strong>{tituloRuta(ruta)}</strong>
+            </div>
+            <div className="barra-superior__acciones">
+              <button className="boton-icono barra-superior__tema" type="button" onClick={onCambiarTema} aria-label={`Cambiar tema. Actual: ${textoTema(tema)}`} title={textoTema(tema)}>
+                <Icono nombre={iconoTema(tema)} />
+              </button>
+              <a className="boton-icono" href="#/chat" aria-label={`Abrir chat${noLeidos ? `, ${noLeidos} mensajes sin leer` : ""}`}>
+                <Icono nombre="campana" />
+                {noLeidos > 0 && <span className="punto-notificacion" />}
+              </a>
+              <a className="avatar avatar--pequeno barra-superior__perfil" href="#/perfil" aria-label={usuario ? `Abrir el perfil de ${usuario.nombre}` : "Entrar a tu cuenta"}>{usuario ? iniciales(usuario.nombre) : "TÚ"}</a>
+            </div>
+          </header>
+        )}
 
         <main id="contenido" className="contenido" tabIndex={-1}>
           {children}
         </main>
 
         <footer className="pie">
-          <p>Las cuentas usan el servidor. El catálogo, las publicaciones y el chat son demostración; no representan inventario real.</p>
+          <p>Las cuentas, publicaciones, favoritos y mensajes se guardan en el servidor. Los carros marcados como demostración no están a la venta.</p>
           <a href={`${import.meta.env.BASE_URL}creditos.json`} target="_blank" rel="noreferrer">Créditos y licencias de las fotos</a>
           <span>Powered by Blink</span>
         </footer>

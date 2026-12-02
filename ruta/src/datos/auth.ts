@@ -4,6 +4,7 @@ export interface Usuario {
   correo: string;
   ciudad: string;
   rol: string;
+  verificado: boolean;
 }
 
 export interface Credenciales {
@@ -67,10 +68,11 @@ function usuarioDe(datos: unknown): Usuario {
     || !("correo" in usuario) || typeof usuario.correo !== "string"
     || !("ciudad" in usuario) || typeof usuario.ciudad !== "string"
     || !("rol" in usuario) || typeof usuario.rol !== "string"
+    || !("verificado" in usuario) || typeof usuario.verificado !== "boolean"
   ) {
     throw new ErrorCuenta("Los datos de la cuenta no son válidos.", 500, "respuesta");
   }
-  return { id: usuario.id, nombre: usuario.nombre, correo: usuario.correo, ciudad: usuario.ciudad, rol: usuario.rol };
+  return { id: usuario.id, nombre: usuario.nombre, correo: usuario.correo, ciudad: usuario.ciudad, rol: usuario.rol, verificado: usuario.verificado };
 }
 
 export async function consultarSesion(): Promise<Usuario | null> {

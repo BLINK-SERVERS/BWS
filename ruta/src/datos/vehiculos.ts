@@ -4,8 +4,15 @@ function foto(id: string, alt: string): Foto {
   return {
     src: `/cars/fotos/photo-${id}-960.webp`,
     srcSet: `/cars/fotos/photo-${id}-500.webp 500w, /cars/fotos/photo-${id}-960.webp 960w`,
-    alt,
+    alt: `${alt}, fotografía de demostración`,
+    demostracion: true,
   };
+}
+
+const referencia = Date.now();
+
+function isoHace(horas: number): string {
+  return new Date(referencia - horas * 60 * 60 * 1000).toISOString();
 }
 
 export const vehiculosDemo: Vehiculo[] = [
@@ -15,6 +22,7 @@ export const vehiculosDemo: Vehiculo[] = [
     modelo: "Corolla",
     anio: 2018,
     precio: 14500,
+    precioAnterior: 13500,
     kilometraje: 92400,
     ciudad: "Maracaibo",
     sector: "La Lago",
@@ -24,6 +32,7 @@ export const vehiculosDemo: Vehiculo[] = [
     condicion: "Excelente",
     color: "Blanco",
     vendedor: {
+      id: "andres-perez",
       nombre: "Andrés Pérez",
       tipo: "Particular",
       verificado: true,
@@ -37,7 +46,8 @@ export const vehiculosDemo: Vehiculo[] = [
     descripcion:
       "Corolla automático, único dueño. Mantenimiento al día, aire acondicionado frío y tapicería limpia. Lo entrego con factura de servicio más reciente y dos llaves.",
     caracteristicas: ["Aire acondicionado", "Cámara de retroceso", "Bluetooth", "Vidrios eléctricos", "Control de velocidad"],
-    publicadoEn: 8,
+    publicadoEn: isoHace(8),
+    origen: "demostracion",
   },
   {
     id: "sportage-2021",
@@ -45,6 +55,7 @@ export const vehiculosDemo: Vehiculo[] = [
     modelo: "Sportage",
     anio: 2021,
     precio: 24900,
+    precioAnterior: 23900,
     kilometraje: 58200,
     ciudad: "Maracaibo",
     sector: "Bella Vista",
@@ -54,6 +65,7 @@ export const vehiculosDemo: Vehiculo[] = [
     condicion: "Excelente",
     color: "Azul",
     vendedor: {
+      id: "autos-nova",
       nombre: "Autos Nova",
       tipo: "Concesionario",
       verificado: true,
@@ -67,7 +79,8 @@ export const vehiculosDemo: Vehiculo[] = [
     descripcion:
       "Sportage híbrido con pantalla, cámara 360 y techo panorámico. Batería y frenos revisados este mes. Puedes verlo con cita previa en el concesionario.",
     caracteristicas: ["Techo panorámico", "Cámara 360", "Asistente de carril", "Apple CarPlay", "Sensor de lluvia"],
-    publicadoEn: 7,
+    publicadoEn: isoHace(7),
+    origen: "demostracion",
   },
   {
     id: "explorer-2016",
@@ -84,6 +97,7 @@ export const vehiculosDemo: Vehiculo[] = [
     condicion: "Muy buena",
     color: "Gris plata",
     vendedor: {
+      id: "maria-rodriguez",
       nombre: "María Rodríguez",
       tipo: "Particular",
       verificado: true,
@@ -97,7 +111,8 @@ export const vehiculosDemo: Vehiculo[] = [
     descripcion:
       "Explorer de siete puestos, tracción 4x4 y tercera fila abatible. Se hicieron suspensión delantera y cambio de aceite en marzo. Detalles cosméticos propios del uso.",
     caracteristicas: ["7 puestos", "Tracción 4x4", "Tercera fila", "Control de estabilidad", "Puertas eléctricas"],
-    publicadoEn: 6,
+    publicadoEn: isoHace(6),
+    origen: "demostracion",
   },
   {
     id: "spark-2014",
@@ -105,6 +120,7 @@ export const vehiculosDemo: Vehiculo[] = [
     modelo: "Spark",
     anio: 2014,
     precio: 7900,
+    precioAnterior: 6900,
     kilometraje: 126000,
     ciudad: "Maracaibo",
     sector: "Los Haticos",
@@ -114,6 +130,7 @@ export const vehiculosDemo: Vehiculo[] = [
     condicion: "Buena",
     color: "Rojo",
     vendedor: {
+      id: "luis-mendoza",
       nombre: "Luis Mendoza",
       tipo: "Particular",
       verificado: false,
@@ -127,7 +144,8 @@ export const vehiculosDemo: Vehiculo[] = [
     descripcion:
       "Spark automático económico y fácil de estacionar. Funciona bien, con aire frío y radio Bluetooth. Tiene un rayón en la puerta trasera derecha, visible en la foto.",
     caracteristicas: ["Bluetooth", "Aire acondicionado", "Dirección eléctrica", "Bolsos de aire", "Alarma"],
-    publicadoEn: 5,
+    publicadoEn: isoHace(5),
+    origen: "demostracion",
   },
   {
     id: "cx5-2019",
@@ -144,6 +162,7 @@ export const vehiculosDemo: Vehiculo[] = [
     condicion: "Excelente",
     color: "Blanco",
     vendedor: {
+      id: "zulia-motors",
       nombre: "Zulia Motors",
       tipo: "Concesionario",
       verificado: true,
@@ -157,7 +176,8 @@ export const vehiculosDemo: Vehiculo[] = [
     descripcion:
       "CX-5 con paquete de asistencia, sensores de estacionamiento y asientos delanteros con regulación eléctrica. Revisión general aprobada y documentos disponibles para consulta.",
     caracteristicas: ["Sensores de estacionamiento", "Asientos eléctricos", "Control de crucero", "Cámara trasera", "Llave inteligente"],
-    publicadoEn: 4,
+    publicadoEn: isoHace(4),
+    origen: "demostracion",
   },
   {
     id: "grand-cherokee-2020",
@@ -174,6 +194,7 @@ export const vehiculosDemo: Vehiculo[] = [
     condicion: "Excelente",
     color: "Negro",
     vendedor: {
+      id: "diego-salcedo",
       nombre: "Diego Salcedo",
       tipo: "Particular",
       verificado: true,
@@ -186,7 +207,8 @@ export const vehiculosDemo: Vehiculo[] = [
     descripcion:
       "Grand Cherokee diésel, suspensión de aire y modo de conducción deportiva. Equipado con techo corredizo, Harman Kardon y asistente de estacionamiento. Se entrega con accesorios originales.",
     caracteristicas: ["Suspensión de aire", "Techo corredizo", "Harman Kardon", "Asistente de estacionamiento", "Modo deportivo"],
-    publicadoEn: 3,
+    publicadoEn: isoHace(3),
+    origen: "demostracion",
   },
   {
     id: "duster-2020",
@@ -203,6 +225,7 @@ export const vehiculosDemo: Vehiculo[] = [
     condicion: "Muy buena",
     color: "Gris",
     vendedor: {
+      id: "concesionaria-el-camino",
       nombre: "Concesionaria El Camino",
       tipo: "Concesionario",
       verificado: true,
@@ -216,7 +239,8 @@ export const vehiculosDemo: Vehiculo[] = [
     descripcion:
       "Duster 4x4 manual, ideal para ciudad y viajes de carretera. Mantenimiento de caja y motor documentados. Aceptamos revisión mecánica independiente antes de cerrar.",
     caracteristicas: ["Tracción 4x4", "Barras de techo", "Cámara trasera", "Control de descenso", "Bluetooth"],
-    publicadoEn: 2,
+    publicadoEn: isoHace(2),
+    origen: "demostracion",
   },
   {
     id: "tucson-2023",
@@ -233,6 +257,7 @@ export const vehiculosDemo: Vehiculo[] = [
     condicion: "Excelente",
     color: "Negro",
     vendedor: {
+      id: "autos-nova",
       nombre: "Autos Nova",
       tipo: "Concesionario",
       verificado: true,
@@ -245,7 +270,8 @@ export const vehiculosDemo: Vehiculo[] = [
     descripcion:
       "Tucson nuevo de paquete, con pocos kilómetros y garantía de concesionario vigente. Incluye cargador inalámbrico, tablero digital y asistente de tráfico.",
     caracteristicas: ["Tablero digital", "Cargador inalámbrico", "Asistente de tráfico", "Techo panorámico", "Cámara 360"],
-    publicadoEn: 1,
+    publicadoEn: isoHace(1),
+    origen: "demostracion",
     esNuevo: true,
   },
 ];

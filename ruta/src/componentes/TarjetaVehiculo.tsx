@@ -1,59 +1,91 @@
+import { useId } from "react";
 import type { Vehiculo } from "../tipos";
 import { formatearKilometraje, formatearPrecio } from "../datos/filtros";
+import { formatearFechaRelativa } from "../datos/fechas";
+import { combustibleDe, esVehiculoSocial, etiquetaOrigen, transmisionDe, ubicacionDe } from "../datos/social";
+import { CarruselFotos } from "./CarruselFotos";
 import { Icono } from "./Icono";
 
 interface TarjetaVehiculoProps {
   vehiculo: Vehiculo;
-  guardado: boolean;
-  gustado: boolean;
-  onGuardar: (id: string) => void;
-  onGustar: (id: string) => void;
+  favorito: boolean;
+  onFavorito: (id: string) => void;
 }
 
-function tiempoPublicado(dias: number): string {
-  if (dias === 1) return "Hace 1 h";
-  if (dias <= 3) return `Hace ${dias} h`;
-  if (dias <= 6) return `Hace ${dias - 3} días`;
-  return "Ayer";
-}
+const formatoFechaCompleta = new Intl.DateTimeFormat("es-VE", {
+  dateStyle: "long",
+  timeStyle: "short",
+  timeZone: "America/Caracas",
+});
 
-export function TarjetaVehiculo({ vehiculo, guardado, gustado, onGuardar, onGustar }: TarjetaVehiculoProps) {
-  const foto = vehiculo.fotos[0];
+export function TarjetaVehiculo({ vehiculo, favorito, onFavorito }: TarjetaVehiculoProps) {
+  const tituloId = useId();
   const titulo = `${vehiculo.marca} ${vehiculo.modelo} ${vehiculo.anio}`;
+  const mostrarPrecioAnterior = vehiculo.precioAnterior !== undefined && vehiculo.precioAnterior > vehiculo.precio;
 
   return (
-    <article className="tarjeta-vehiculo">
+    <article className="tarjeta-vehiculo" aria-labelledby={tituloId}>
+      <header className="tarjeta-vehiculo__cabecera">
+        <div className="tarjeta-vehiculo__vendedor">
+          <span className="avatar" aria-hidden="true">{vehiculo.vendedor.iniciales}</span>
+          <div className="tarjeta-vehiculo__identidad">
+            <strong>{vehiculo.vendedor.nombre}</strong>
+            <span>{vehiculo.vendedor.tipo}</span>
+          </div>
+          {vehiculo.vendedor.verificado && (
+            <span className="verificado" title="Identidad verificada">
+              <Icono nombre="verificado" tamano={18} />
+              <span className="sr-only">Identidad verificada</span>
+            </span>
+          )}
+        </div>
+        <time dateTime={vehiculo.publicadoEn} title={formatoFechaCompleta.format(new Date(vehiculo.publicadoEn))}>
+          {formatearFechaRelativa(vehiculo.publicadoEn)}
+        </time>
+      </header>
+
       <div className="tarjeta-vehiculo__media">
-        <a href={`#/auto/${vehiculo.id}`} aria-label={`Ver ${titulo}`}>
-          <img src={foto.src} srcSet={foto.srcSet} sizes="(max-width: 600px) 100vw, (max-width: 840px) 50vw, 33vw" alt={foto.alt} loading="lazy" decoding="async" />
-        </a>
-        {vehiculo.esNuevo && <span className="etiqueta etiqueta--nuevo">Nuevo</span>}
-        <button className={`boton-icono boton-icono--flotante ${guardado ? "is-active" : ""}`} type="button" onClick={() => onGuardar(vehiculo.id)} aria-pressed={guardado} aria-label={guardado ? `Quitar ${titulo} de guardados` : `Guardar ${titulo}`}>
-          <Icono nombre="guardar" />
+        <CarruselFotos fotos={vehiculo.fotos} titulo={titulo} clave={vehiculo.id} />
+        {!esVehiculoSocial(vehiculo) && (
+          <span className="etiqueta etiqueta--neutral tarjeta-vehiculo__origen">{etiquetaOrigen(vehiculo)}</span>
+        )}
+        <button
+          className={`boton-icono boton-icono--flotante tarjeta-vehiculo__favorito ${favorito ? "is-active" : ""}`}
+          type="button"
+          onClick={() => onFavorito(vehiculo.id)}
+          aria-pressed={favorito}
+          aria-label={favorito ? `Quitar ${titulo} de favoritos` : `Dar me gusta y guardar ${titulo}`}
+        >
+          <Icono nombre="corazon" tamano={23} />
         </button>
-        <span className="tarjeta-vehiculo__fotos"><Icono nombre="imagen" tamano={15} />{vehiculo.fotos.length}</span>
       </div>
 
       <div className="tarjeta-vehiculo__cuerpo">
-        <div className="tarjeta-vehiculo__precio">
-          <a href={`#/auto/${vehiculo.id}`}><strong>{formatearPrecio(vehiculo.precio)}</strong></a>
-          <button className={`boton-icono boton-icono--gusto ${gustado ? "is-active" : ""}`} type="button" onClick={() => onGustar(vehiculo.id)} aria-pressed={gustado} aria-label={gustado ? `Quitar me gusta a ${titulo}` : `Dar me gusta a ${titulo}`}>
-            <Icono nombre="corazon" tamano={21} />
-          </button>
+        <div className="tarjeta-vehiculo__titulo-precio">
+          <h3 id={tituloId}><a href={`#/auto/${vehiculo.id}`}>{titulo}</a></h3>
+          <p className="tarjeta-vehiculo__precio">
+            {mostrarPrecioAnterior && (
+              <span className="tarjeta-vehiculo__precio-anterior">
+                <span className="sr-only">Precio anterior: </span>
+                <del>{formatearPrecio(vehiculo.precioAnterior!)}</del>
+              </span>
+            )}
+            <strong>{formatearPrecio(vehiculo.precio)}</strong>
+          </p>
         </div>
-        <h3><a href={`#/auto/${vehiculo.id}`}>{titulo}</a></h3>
-        <div className="tarjeta-vehiculo__datos" aria-label="Datos del vehículo">
-          <span>{vehiculo.anio}</span>
-          <span>{formatearKilometraje(vehiculo.kilometraje)}</span>
-          <span>{vehiculo.transmision}</span>
-        </div>
-        <p className="tarjeta-vehiculo__ubicacion"><Icono nombre="ubicacion" tamano={17} />{vehiculo.ciudad} · {vehiculo.sector}</p>
-        <div className="tarjeta-vehiculo__vendedor">
-          <span className="avatar avatar--pequeno">{vehiculo.vendedor.iniciales}</span>
-          <span className="tarjeta-vehiculo__nombre">{vehiculo.vendedor.nombre}</span>
-          {vehiculo.vendedor.verificado && <span className="verificado" title="Identidad verificada"><Icono nombre="verificado" tamano={17} /><span className="sr-only">Identidad verificada</span></span>}
-          <time>{tiempoPublicado(vehiculo.publicadoEn)}</time>
-        </div>
+
+        <ul className="tarjeta-vehiculo__datos" aria-label="Datos del vehículo">
+          <li>{vehiculo.anio}</li>
+          <li>{formatearKilometraje(vehiculo.kilometraje)}</li>
+          <li>{transmisionDe(vehiculo)}</li>
+          <li>{combustibleDe(vehiculo)}</li>
+        </ul>
+
+        <p className="tarjeta-vehiculo__ubicacion">
+          <Icono nombre="ubicacion" tamano={17} />
+          {ubicacionDe(vehiculo)}
+        </p>
+        <p className="tarjeta-vehiculo__texto">{vehiculo.descripcion}</p>
       </div>
     </article>
   );

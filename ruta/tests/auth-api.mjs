@@ -8,7 +8,7 @@ const cookieNombre = produccion ? "__Host-ruta_sesion" : "ruta_sesion";
 const correo = `prueba-${randomUUID()}@example.com`;
 const clave = "PruebaSegura2026!";
 const cuenta = { nombre: "Cuenta de Prueba", correo, ciudad: "Maracaibo", clave };
-const clavesUsuario = ["id", "nombre", "correo", "ciudad", "rol"].sort();
+const clavesUsuario = ["id", "nombre", "correo", "ciudad", "rol", "verificado"].sort();
 
 async function pedir(ruta, opciones = {}) {
   const respuesta = await fetch(`${baseURL}${ruta}`, {
@@ -70,6 +70,7 @@ try {
   assert.deepEqual(Object.keys(registro.datos.usuario).sort(), clavesUsuario);
   assert.equal(registro.datos.usuario.correo, correo);
   assert.equal(registro.datos.usuario.rol, "particular");
+  assert.equal(registro.datos.usuario.verificado, false);
 
   const cabeceraCookie = registro.respuesta.headers.get("set-cookie");
   assert.ok(cabeceraCookie?.startsWith(`${cookieNombre}=`));

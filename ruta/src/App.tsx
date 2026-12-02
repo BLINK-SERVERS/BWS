@@ -1,26 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { Conversacion, Vehiculo } from "./tipos";
+import type { Vehiculo } from "./tipos";
 import { AppShell } from "./componentes/AppShell";
 import type { Tema } from "./componentes/AppShell";
 import { Icono } from "./componentes/Icono";
-import { conversacionesDemo } from "./datos/chat";
+import { listarConversacionesChat } from "./datos/chat-api";
 import { vehiculosDemo } from "./datos/vehiculos";
+import { alternarFavorito, guardarFavoritos, leerFavoritos } from "./datos/favoritos";
 import { Catalogo } from "./paginas/Catalogo";
 import { Detalle } from "./paginas/Detalle";
 import { Publicar } from "./paginas/Publicar";
 import { Chat } from "./paginas/Chat";
 import { Guardados } from "./paginas/Guardados";
 import { Perfil } from "./paginas/Perfil";
+import { Kyc } from "./paginas/Kyc";
+import { AdminKyc } from "./paginas/AdminKyc";
 import { cerrarSesion, consultarSesion, type Usuario } from "./datos/auth";
-
-function leerConjunto(clave: string): Set<string> {
-  try {
-    const valor = JSON.parse(localStorage.getItem(clave) ?? "[]");
-    return new Set(Array.isArray(valor) ? valor.filter((item): item is string => typeof item === "string") : []);
-  } catch {
-    return new Set();
-  }
-}
 
 function leerTema(): Tema {
   const valor = localStorage.getItem("ruta.tema");
@@ -34,17 +28,15 @@ function rutaActual(): string {
 export default function App() {
   const [ruta, setRuta] = useState(rutaActual);
   const [tema, setTema] = useState<Tema>(leerTema);
-  const [guardados, setGuardados] = useState<Set<string>>(() => leerConjunto("ruta.guardados"));
-  const [gustados, setGustados] = useState<Set<string>>(() => leerConjunto("ruta.gustados"));
+  const [favoritos, setFavoritos] = useState<Set<string>>(() => leerFavoritos(localStorage));
   const [publicaciones, setPublicaciones] = useState<Vehiculo[]>([]);
-  const [conversaciones, setConversaciones] = useState<Conversacion[]>(conversacionesDemo);
+  const [noLeidos, setNoLeidos] = useState(0);
   const [usuario, setUsuario] = useState<Usuario | null>(null);
   const [comprobandoSesion, setComprobandoSesion] = useState(true);
   const [errorSesion, setErrorSesion] = useState("");
   const [aviso, setAviso] = useState("");
 
   const vehiculos = useMemo(() => [...publicaciones, ...vehiculosDemo], [publicaciones]);
-  const noLeidos = useMemo(() => conversaciones.reduce((total, conversacion) => total + conversacion.noLeidos, 0), [conversaciones]);
 
   useEffect(() => {
     function cambiarRuta() {
@@ -56,7 +48,7 @@ export default function App() {
 
   useEffect(() => {
     const base = ruta.split("?")[0];
-    const titulo = base.startsWith("/auto/") ? "Detalle del carro" : base === "/publicar" ? "Publicar carro" : base === "/guardados" ? "Guardados" : base === "/chat" ? "Mensajes" : base === "/perfil" ? "Tu cuenta" : "Carros";
+    const titulo = base.startsWith("/auto/") ? "Detalle del carro" : base === "/publicar" ? "Publicar carro" : base === "/guardados" ? "Guardados" : base === "/chat" ? "Mensajes" : base === "/perfil" ? "Tu cuenta" : base === "/kyc" ? "Verificación de identidad" : base === "/admin/kyc" ? "Revisión de identidad" : "Carros";
     document.title = `${titulo} · Car Market`;
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [ruta]);
@@ -74,12 +66,11 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem("ruta.guardados", JSON.stringify([...guardados]));
-      localStorage.setItem("ruta.gustados", JSON.stringify([...gustados]));
+      guardarFavoritos(localStorage, favoritos);
     } catch {
-      setAviso("No pudimos guardar tus preferencias en este navegador.");
+      setAviso("No pudimos guardar tus favoritos en este navegador.");
     }
-  }, [guardados, gustados]);
+  }, [favoritos]);
 
   useEffect(() => {
     let activo = true;
@@ -99,6 +90,32 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (!usuario) {
+      setNoLeidos(0);
+      return;
+    }
+    let activo = true;
+    let controlador: AbortController | null = null;
+    async function actualizarNoLeidos() {
+      controlador?.abort();
+      controlador = new AbortController();
+      try {
+        const conversaciones = await listarConversacionesChat(controlador.signal);
+        if (activo) setNoLeidos(conversaciones.reduce((total, conversacion) => total + conversacion.noLeidos, 0));
+      } catch {
+        return;
+      }
+    }
+    void actualizarNoLeidos();
+    const intervalo = window.setInterval(() => void actualizarNoLeidos(), 10_000);
+    return () => {
+      activo = false;
+      window.clearInterval(intervalo);
+      controlador?.abort();
+    };
+  }, [usuario]);
+
+  useEffect(() => {
     if (!aviso) return;
     const temporizador = window.setTimeout(() => setAviso(""), 4500);
     return () => window.clearTimeout(temporizador);
@@ -115,57 +132,21 @@ export default function App() {
   const desconectar = useCallback(async () => {
     await cerrarSesion();
     setUsuario(null);
+    setNoLeidos(0);
     setAviso("Cerraste tu sesión.");
   }, []);
 
-  const alternarGuardado = useCallback((id: string) => {
-    setGuardados((actuales) => {
-      const nuevos = new Set(actuales);
-      if (nuevos.has(id)) nuevos.delete(id);
-      else nuevos.add(id);
-      return nuevos;
-    });
-  }, []);
-
-  const alternarGustado = useCallback((id: string) => {
-    setGustados((actuales) => {
-      const nuevos = new Set(actuales);
-      if (nuevos.has(id)) nuevos.delete(id);
-      else nuevos.add(id);
-      return nuevos;
-    });
-  }, []);
-
-  const seleccionarConversacion = useCallback((id: string) => {
-    setConversaciones((actuales) => {
-      const destino = actuales.find((conversacion) => conversacion.id === id);
-      if (!destino || destino.noLeidos === 0) return actuales;
-      return actuales.map((conversacion) => conversacion.id === id ? { ...conversacion, noLeidos: 0 } : conversacion);
-    });
+  const alternarFavoritoVehiculo = useCallback((id: string) => {
+    setFavoritos((actuales) => alternarFavorito(actuales, id));
   }, []);
 
   const abrirChat = useCallback((vehiculoId: string) => {
-    setConversaciones((actuales) => {
-      const existente = actuales.find((conversacion) => conversacion.vehiculoId === vehiculoId);
-      if (existente) return actuales.map((conversacion) => conversacion.id === existente.id ? { ...conversacion, noLeidos: 0 } : conversacion);
-      return [{ id: `conv-${vehiculoId}`, vehiculoId, noLeidos: 0, mensajes: [] }, ...actuales];
-    });
     window.location.hash = `/chat?vehiculo=${encodeURIComponent(vehiculoId)}`;
-  }, []);
-
-  const enviarMensaje = useCallback((id: string, texto: string) => {
-    const hora = new Intl.DateTimeFormat("es-VE", { hour: "2-digit", minute: "2-digit" }).format(new Date());
-    setConversaciones((actuales) => actuales.map((conversacion) => conversacion.id === id ? {
-      ...conversacion,
-      noLeidos: 0,
-      mensajes: [...conversacion.mensajes, { id: crypto.randomUUID(), autor: "yo", texto, hora }],
-    } : conversacion));
   }, []);
 
   const publicarVehiculo = useCallback((vehiculo: Vehiculo) => {
     setPublicaciones((actuales) => [vehiculo, ...actuales]);
     window.location.hash = `/auto/${encodeURIComponent(vehiculo.id)}`;
-    setAviso("Publicación creada en este prototipo.");
   }, []);
 
   function cambiarTema() {
@@ -176,20 +157,24 @@ export default function App() {
   let contenido;
 
   if (base === "/") {
-    contenido = <Catalogo vehiculos={vehiculos} guardados={guardados} gustados={gustados} onGuardar={alternarGuardado} onGustar={alternarGustado} />;
+    contenido = <Catalogo vehiculos={vehiculos} favoritos={favoritos} onFavorito={alternarFavoritoVehiculo} />;
   } else if (base.startsWith("/auto/")) {
     const id = decodeURIComponent(base.slice("/auto/".length));
     const vehiculo = vehiculos.find((item) => item.id === id);
     const similares = vehiculos.filter((item) => item.id !== id && (item.tipo === vehiculo?.tipo || item.marca === vehiculo?.marca)).slice(0, 6);
-    contenido = <Detalle vehiculo={vehiculo} similares={similares} guardados={guardados} gustados={gustados} onGuardar={alternarGuardado} onGustar={alternarGustado} onChatear={abrirChat} onAviso={mostrarAviso} />;
+    contenido = <Detalle vehiculo={vehiculo} similares={similares} favoritos={favoritos} onFavorito={alternarFavoritoVehiculo} onChatear={abrirChat} onAviso={mostrarAviso} />;
   } else if (base === "/publicar") {
     contenido = <Publicar onPublicar={publicarVehiculo} onAviso={mostrarAviso} />;
   } else if (base === "/chat") {
-    contenido = <Chat conversaciones={conversaciones} vehiculos={vehiculos} ruta={ruta} onSeleccionar={seleccionarConversacion} onEnviar={enviarMensaje} />;
+    contenido = <Chat usuario={usuario} comprobando={comprobandoSesion} errorSesion={errorSesion} onAutenticado={autenticar} />;
   } else if (base === "/guardados") {
-    contenido = <Guardados vehiculos={vehiculos} guardados={guardados} gustados={gustados} onGuardar={alternarGuardado} onGustar={alternarGustado} />;
+    contenido = <Guardados vehiculos={vehiculos} favoritos={favoritos} onFavorito={alternarFavoritoVehiculo} />;
   } else if (base === "/perfil") {
-    contenido = <Perfil publicaciones={publicaciones.length} guardados={guardados.size} tema={tema} usuario={usuario} comprobando={comprobandoSesion} errorSesion={errorSesion} onTema={setTema} onAutenticado={autenticar} onSalir={desconectar} />;
+    contenido = <Perfil tema={tema} usuario={usuario} comprobando={comprobandoSesion} errorSesion={errorSesion} onTema={setTema} onAutenticado={autenticar} onSalir={desconectar} />;
+  } else if (base === "/kyc") {
+    contenido = <Kyc usuario={usuario} comprobando={comprobandoSesion} errorSesion={errorSesion} onAutenticado={autenticar} />;
+  } else if (base === "/admin/kyc") {
+    contenido = <AdminKyc usuario={usuario} comprobando={comprobandoSesion} errorSesion={errorSesion} onAutenticado={autenticar} />;
   } else {
     contenido = <section className="estado-vacio estado-vacio--pagina"><span className="estado-vacio__icono"><Icono nombre="info" tamano={34} /></span><h1>Esta página no existe.</h1><p>Vuelve al catálogo para seguir explorando.</p><a className="boton boton--primario" href="#/">Ir a Car Market</a></section>;
   }

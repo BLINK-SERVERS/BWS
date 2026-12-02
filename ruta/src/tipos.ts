@@ -5,9 +5,11 @@ export interface Foto {
   src: string;
   srcSet: string;
   alt: string;
+  demostracion?: boolean;
 }
 
 export interface Vendedor {
+  id: string;
   nombre: string;
   tipo: TipoVendedor;
   verificado: boolean;
@@ -15,12 +17,15 @@ export interface Vendedor {
   miembroDesde: string;
 }
 
+export type OrigenPublicacion = "demostracion" | "dispositivo";
+
 export interface Vehiculo {
   id: string;
   marca: string;
   modelo: string;
   anio: number;
   precio: number;
+  precioAnterior?: number;
   kilometraje: number;
   ciudad: "Maracaibo" | "San Francisco";
   sector: string;
@@ -33,8 +38,18 @@ export interface Vehiculo {
   fotos: Foto[];
   descripcion: string;
   caracteristicas: string[];
-  publicadoEn: number;
+  publicadoEn: string;
+  origen?: OrigenPublicacion;
   esNuevo?: boolean;
+}
+
+export interface Historia {
+  id: string;
+  vendedorId: string;
+  vehiculoId?: string;
+  miniatura: Foto;
+  publicadoEn: string;
+  expiraEn: string;
 }
 
 export interface Mensaje {
@@ -56,7 +71,6 @@ export interface Filtros {
   marca: string;
   modelo: string;
   ciudad: string;
-  tipo: string;
   combustible: string;
   transmision: string;
   condicion: string;
