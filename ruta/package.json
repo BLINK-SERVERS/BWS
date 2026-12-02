@@ -12,6 +12,7 @@
     "worker:types": "wrangler types",
     "db:migrate": "node scripts/db-migrar.mjs",
     "deploy": "npm run build && wrangler deploy",
+    "deploy:sin-r2": "npm run build && wrangler deploy --config wrangler.produccion-sin-r2.jsonc --env=\"\"",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.mjs",
     "test:auth": "node tests/auth-api.mjs",
