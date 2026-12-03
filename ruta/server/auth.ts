@@ -15,6 +15,7 @@ import { cookieSesion, cookieSesionVacia, crearSesion, nombreCookie } from "./se
 
 interface Entrada {
   nombre?: unknown;
+  usuario?: unknown;
   correo?: unknown;
   ciudad?: unknown;
   clave?: unknown;
@@ -32,9 +33,26 @@ function claveValida(valor: string): boolean {
   return valor.length >= 10 && valor.length <= 128;
 }
 
-function normalizarRegistro(entrada: unknown): { nombre: string; correo: string; ciudad: string; clave: string } {
+function validarUsuario(valor: string): string {
+  if (valor.length < 3 || valor.length > 30) {
+    throw new ErrorHttp(400, "El nombre de usuario debe tener entre 3 y 30 caracteres.", "usuario");
+  }
+  if (!/^[a-z0-9._]+$/.test(valor)) {
+    throw new ErrorHttp(400, "Usa solo letras, números, puntos y guiones bajos.", "usuario");
+  }
+  if (!/[a-z]/.test(valor)) {
+    throw new ErrorHttp(400, "El nombre de usuario debe incluir al menos una letra.", "usuario");
+  }
+  if (!/^[a-z0-9][a-z0-9._]{1,28}[a-z0-9]$/.test(valor)) {
+    throw new ErrorHttp(400, "El nombre de usuario debe empezar y terminar con letra o número.", "usuario");
+  }
+  return valor;
+}
+
+function normalizarRegistro(entrada: unknown): { nombre: string; usuario: string; correo: string; ciudad: string; clave: string } {
   const objeto = typeof entrada === "object" && entrada !== null && !Array.isArray(entrada) ? entrada as Entrada : {};
   const nombre = (textoDe(objeto.nombre) ?? "").trim().replace(/\s+/g, " ");
+  const usuario = validarUsuario((textoDe(objeto.usuario) ?? "").trim().replace(/^@/, "").toLowerCase());
   const correo = (textoDe(objeto.correo) ?? "").trim().toLowerCase();
   const ciudad = textoDe(objeto.ciudad);
   const clave = textoDe(objeto.clave) ?? "";
@@ -51,7 +69,13 @@ function normalizarRegistro(entrada: unknown): { nombre: string; correo: string;
   if (!claveValida(clave)) {
     throw new ErrorHttp(400, "La contraseña debe tener entre 10 y 128 caracteres.", "clave");
   }
-  return { nombre, correo, ciudad, clave };
+  return { nombre, usuario, correo, ciudad, clave };
+}
+
+function restriccionPostgres(error: unknown): string | null {
+  if (typeof error !== "object" || error === null || !("constraint" in error)) return null;
+  const restriccion = (error as { constraint?: unknown }).constraint;
+  return typeof restriccion === "string" ? restriccion : null;
 }
 
 function normalizarIngreso(entrada: unknown): { correo: string; clave: string } {
@@ -105,6 +129,9 @@ export async function registrar(peticion: Request, env: Env): Promise<Response> 
     return respuestaSesion(usuario, sesion.token, sesion, env, 201);
   } catch (error) {
     if (codigoPostgres(error) === "23505") {
+      if (restriccionPostgres(error) === "usuarios_usuario_clave") {
+        throw new ErrorHttp(409, "Ese nombre de usuario ya está en uso.", "usuario");
+      }
       throw new ErrorHttp(409, "Ya existe una cuenta con ese correo.", "correo");
     }
     throw error;
@@ -129,7 +156,7 @@ export async function ingresar(peticion: Request, env: Env): Promise<Response> {
     }
     const sesion = crearSesion();
     await abrirSesion(cliente, credencial, { ...sesion, ip, agente });
-    return respuestaSesion({ id: credencial.id, nombre: credencial.nombre, correo: credencial.correo, ciudad: credencial.ciudad, rol: credencial.rol, verificado: credencial.verificado }, sesion.token, sesion, env, 200);
+    return respuestaSesion({ id: credencial.id, nombre: credencial.nombre, usuario: credencial.usuario, correo: credencial.correo, ciudad: credencial.ciudad, rol: credencial.rol, verificado: credencial.verificado }, sesion.token, sesion, env, 200);
   } finally {
     await cliente.end();
   }

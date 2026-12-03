@@ -5,6 +5,7 @@ import { iniciales } from "./auth";
 export interface PerfilSocial {
   id: string;
   nombre: string;
+  usuario: string;
   ciudad: string;
   rol: string;
   creadoEn: string;
@@ -176,6 +177,7 @@ function perfilDe(valor: unknown): PerfilSocial {
   return {
     id: textoDe(perfil, "id"),
     nombre: textoDe(perfil, "nombre"),
+    usuario: textoDe(perfil, "usuario"),
     ciudad: textoDe(perfil, "ciudad"),
     rol: textoDe(perfil, "rol"),
     creadoEn: fechaDe(perfil, "creadoEn"),
@@ -461,6 +463,7 @@ export function adaptarPublicacionSocial(publicacion: PublicacionSocial): Vehicu
     vendedor: {
       id: publicacion.vendedor.id,
       nombre: publicacion.vendedor.nombre,
+      usuario: publicacion.vendedor.usuario,
       tipo: publicacion.vendedor.rol === "concesionario" ? "Concesionario" : "Particular",
       verificado: publicacion.vendedor.verificado,
       iniciales: iniciales(publicacion.vendedor.nombre),

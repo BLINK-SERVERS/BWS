@@ -48,6 +48,7 @@ interface HiloChatProps {
   usuario: Usuario;
   ultimaVez: string | null;
   enfocarCabecera: boolean;
+  oferta: boolean;
   onVolver: () => void;
   onMensajeEnviado: (mensaje: MensajeChat) => void;
   onMarcarLeido: (conversacionId: string, hasta: number) => void;
@@ -212,11 +213,11 @@ function BurbujaMensaje({ mensaje, usuarioId, nombreContraparte, ocupado, onRein
   );
 }
 
-function HiloChat({ conversacion, usuario, ultimaVez, enfocarCabecera, onVolver, onMensajeEnviado, onMarcarLeido }: HiloChatProps) {
+function HiloChat({ conversacion, usuario, ultimaVez, enfocarCabecera, oferta, onVolver, onMensajeEnviado, onMarcarLeido }: HiloChatProps) {
   const contraparte = contraparteDe(conversacion, usuario.id);
   const [mensajes, setMensajes] = useState<MensajeChat[]>([]);
   const [locales, setLocales] = useState<MensajeLocalChat[]>([]);
-  const [borrador, setBorrador] = useState("");
+  const [borrador, setBorrador] = useState(() => oferta ? "Hola, me interesa este carro. Te ofrezco Bs. " : "");
   const [cargando, setCargando] = useState(true);
   const [cargaCompleta, setCargaCompleta] = useState(false);
   const [errorSincronizacion, setErrorSincronizacion] = useState("");
@@ -889,6 +890,7 @@ function ChatConectado({ usuario }: { usuario: Usuario }) {
   const [reintentoCreacion, setReintentoCreacion] = useState(0);
   const [ultimaVez, setUltimaVez] = useState<Record<string, string>>({});
   const [anuncioLista, setAnuncioLista] = useState("");
+  const [ofertaPendiente, setOfertaPendiente] = useState(false);
   const tituloListaRef = useRef<HTMLHeadingElement>(null);
   const presenciaAnteriorRef = useRef(new Map<string, boolean>());
   const creacionesRef = useRef(new Map<string, Promise<ConversacionChat>>());
@@ -905,6 +907,10 @@ function ChatConectado({ usuario }: { usuario: Usuario }) {
     window.addEventListener("hashchange", cambiarRuta);
     return () => window.removeEventListener("hashchange", cambiarRuta);
   }, []);
+
+  useEffect(() => {
+    if (consulta.get("oferta") === "1") setOfertaPendiente(true);
+  }, [consulta]);
 
   const abrirConversacion = useCallback((id: string) => {
     abiertaPorUsuarioRef.current = true;
@@ -1064,6 +1070,7 @@ function ChatConectado({ usuario }: { usuario: Usuario }) {
         usuario={usuario}
         ultimaVez={ultimaVez[seleccionada.id] ?? null}
         enfocarCabecera={abiertaPorUsuarioRef.current}
+        oferta={ofertaPendiente}
         onVolver={volverALista}
         onMensajeEnviado={mensajeEnviado}
         onMarcarLeido={marcarLeido}

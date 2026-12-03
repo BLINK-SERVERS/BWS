@@ -106,36 +106,33 @@ export function AppShell({ children, ruta, noLeidos, tema, usuario, onCambiarTem
       </aside>
 
       <div className="columna-principal">
-        {!explorando && (
-          <header className="barra-superior">
-            <div className="barra-superior__marca">
-              <Marca compacta />
-            </div>
-            <div className="barra-superior__ruta">
-              <span>Car Market</span>
-              <Icono nombre="chevron-derecha" tamano={16} />
-              <strong>{tituloRuta(ruta)}</strong>
-            </div>
-            <div className="barra-superior__acciones">
-              <button className="boton-icono barra-superior__tema" type="button" onClick={onCambiarTema} aria-label={`Cambiar tema. Actual: ${textoTema(tema)}`} title={textoTema(tema)}>
-                <Icono nombre={iconoTema(tema)} />
-              </button>
-              <a className="boton-icono" href="#/chat" aria-label={`Abrir chat${noLeidos ? `, ${noLeidos} mensajes sin leer` : ""}`}>
-                <Icono nombre="campana" />
-                {noLeidos > 0 && <span className="punto-notificacion" />}
-              </a>
-              <a className="avatar avatar--pequeno barra-superior__perfil" href="#/perfil" aria-label={usuario ? `Abrir el perfil de ${usuario.nombre}` : "Entrar a tu cuenta"}>{usuario ? iniciales(usuario.nombre) : "TÚ"}</a>
-            </div>
-          </header>
-        )}
+        <header className={`barra-superior${explorando ? " barra-superior--catalogo" : ""}`}>
+          <div className="barra-superior__marca">
+            <Marca compacta />
+          </div>
+          <div className="barra-superior__ruta">
+            <span>Car Market</span>
+            <Icono nombre="chevron-derecha" tamano={16} />
+            <strong>{tituloRuta(ruta)}</strong>
+          </div>
+          <div className="barra-superior__acciones">
+            <button className="boton-icono barra-superior__tema" type="button" onClick={onCambiarTema} aria-label={`Cambiar tema. Actual: ${textoTema(tema)}`} title={textoTema(tema)}>
+              <Icono nombre={iconoTema(tema)} />
+            </button>
+            <a className="boton-icono" href="#/chat" aria-label={`Abrir chat${noLeidos ? `, ${noLeidos} mensajes sin leer` : ""}`}>
+              <Icono nombre="campana" />
+              {noLeidos > 0 && <span className="punto-notificacion" />}
+            </a>
+            <a className="avatar avatar--pequeno barra-superior__perfil" href="#/perfil" aria-label={usuario ? `Abrir el perfil de ${usuario.nombre}` : "Entrar a tu cuenta"}>{usuario ? iniciales(usuario.nombre) : "TÚ"}</a>
+          </div>
+        </header>
 
         <main id="contenido" className="contenido" tabIndex={-1}>
           {children}
         </main>
 
         <footer className="pie">
-          <p>Las cuentas, publicaciones, favoritos y mensajes se guardan en el servidor. Los carros marcados como demostración no están a la venta.</p>
-          <a href={`${import.meta.env.BASE_URL}creditos.json`} target="_blank" rel="noreferrer">Créditos y licencias de las fotos</a>
+          <span>© {new Date().getFullYear()} Car Market</span>
           <span>Powered by Blink</span>
         </footer>
       </div>

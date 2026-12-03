@@ -7,8 +7,9 @@ const produccion = process.env.RUTA_ENTORNO === "produccion";
 const cookieNombre = produccion ? "__Host-ruta_sesion" : "ruta_sesion";
 const correo = `prueba-${randomUUID()}@example.com`;
 const clave = "PruebaSegura2026!";
-const cuenta = { nombre: "Cuenta de Prueba", correo, ciudad: "Maracaibo", clave };
-const clavesUsuario = ["id", "nombre", "correo", "ciudad", "rol", "verificado"].sort();
+const usuario = `prueba_${randomUUID().replace(/-/g, "").slice(0, 12)}`;
+const cuenta = { nombre: "Cuenta de Prueba", usuario, correo, ciudad: "Maracaibo", clave };
+const clavesUsuario = ["id", "nombre", "usuario", "correo", "ciudad", "rol", "verificado"].sort();
 
 async function pedir(ruta, opciones = {}) {
   const respuesta = await fetch(`${baseURL}${ruta}`, {
@@ -65,10 +66,17 @@ try {
   assert.equal(registroInvalido.respuesta.status, 400);
   assert.equal(registroInvalido.datos.codigo, "ciudad");
 
+  for (const invalido of ["ab", "123456", "nombre raro", "acentuadó", "_inicio", "final_"]) {
+    const rechazo = await pedir("/api/auth/registro", jsonPost({ ...cuenta, usuario: invalido }));
+    assert.equal(rechazo.respuesta.status, 400, `Usuario aceptado: ${invalido}`);
+    assert.equal(rechazo.datos.codigo, "usuario");
+  }
+
   const registro = await pedir("/api/auth/registro", jsonPost(cuenta));
   assert.equal(registro.respuesta.status, 201, JSON.stringify(registro.datos));
   assert.deepEqual(Object.keys(registro.datos.usuario).sort(), clavesUsuario);
   assert.equal(registro.datos.usuario.correo, correo);
+  assert.equal(registro.datos.usuario.usuario, usuario);
   assert.equal(registro.datos.usuario.rol, "particular");
   assert.equal(registro.datos.usuario.verificado, false);
 
@@ -85,6 +93,10 @@ try {
   assert.equal(duplicado.respuesta.status, 409);
   assert.equal(duplicado.datos.codigo, "correo");
 
+  const usuarioRepetido = await pedir("/api/auth/registro", jsonPost({ ...cuenta, correo: `otro-${randomUUID()}@example.com` }));
+  assert.equal(usuarioRepetido.respuesta.status, 409);
+  assert.equal(usuarioRepetido.datos.codigo, "usuario");
+
   const claveIncorrecta = await pedir("/api/auth/ingreso", jsonPost({ correo, clave: "ClaveIncorrecta2026!" }));
   assert.equal(claveIncorrecta.respuesta.status, 401);
   assert.deepEqual(claveIncorrecta.datos, { error: "Correo o contraseña incorrectos.", codigo: "credenciales" });
@@ -93,6 +105,7 @@ try {
   assert.equal(sesion.respuesta.status, 200);
   assert.deepEqual(Object.keys(sesion.datos.usuario).sort(), clavesUsuario);
   assert.equal(sesion.datos.usuario.id, registro.datos.usuario.id);
+  assert.equal(sesion.datos.usuario.usuario, usuario);
 
   const ingreso = await pedir("/api/auth/ingreso", jsonPost({ correo, clave }));
   assert.equal(ingreso.respuesta.status, 200, JSON.stringify(ingreso.datos));

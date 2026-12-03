@@ -31,6 +31,7 @@ const publicacionSocial = {
   vendedor: {
     id: "22222222-2222-4222-8222-222222222222",
     nombre: "Ana Pérez",
+    usuario: "ana_perez",
     ciudad: "Maracaibo",
     rol: "particular",
     creadoEn: "2025-06-12T15:00:00.000Z",
@@ -225,8 +226,9 @@ test("separa publicaciones reales de demostraciones y contenido local", () => {
 
   const htmlReal = renderToStaticMarkup(createElement(TarjetaVehiculo, { vehiculo: real, favorito: true, onFavorito() {} }));
   const htmlDemo = renderToStaticMarkup(createElement(TarjetaVehiculo, { vehiculo: demo, favorito: false, onFavorito() {} }));
-  assert.doesNotMatch(htmlReal, />Demostración</);
-  assert.match(htmlDemo, />Demostración</);
+  assert.doesNotMatch(htmlReal, /Foto de demostración/);
+  assert.match(htmlDemo, /Foto de demostración/);
+  assert.doesNotMatch(htmlDemo, />Demostración</);
 });
 
 function tarjetaConPrecioAnterior(precioAnterior) {

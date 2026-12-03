@@ -11,6 +11,7 @@ export interface Foto {
 export interface Vendedor {
   id: string;
   nombre: string;
+  usuario?: string;
   tipo: TipoVendedor;
   verificado: boolean;
   iniciales: string;

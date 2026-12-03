@@ -50,6 +50,7 @@ function perfilChat(id, verificado) {
   return {
     id,
     nombre: id === ids.usuario ? "Tú" : "Andrea Pérez",
+    usuario: id === ids.usuario ? "tu_cuenta" : "andrea_perez",
     ciudad: "Maracaibo",
     rol: "comprador",
     creadoEn: "2026-01-10T12:00:00.000Z",

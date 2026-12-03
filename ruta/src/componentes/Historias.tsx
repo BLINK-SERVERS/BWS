@@ -2,9 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Historia, Vehiculo } from "../tipos";
 import { filtrarHistoriasActivas, historiasDemo } from "../datos/historias";
 import { formatearFechaRelativa } from "../datos/fechas";
+import { formatearPrecio } from "../datos/filtros";
 import { esHistoriaSocial } from "../datos/social";
 import { Dialogo } from "./Dialogo";
 import { Icono } from "./Icono";
+
+const DURACION_ACTUALIZACION_MS = 30_000;
 
 interface HistoriasProps {
   vehiculos: Vehiculo[];
@@ -30,6 +33,7 @@ function vendedorDeHistoria(historia: Historia | undefined, vehiculos: Vehiculo[
     return {
       id: historia.usuario.id,
       nombre: historia.usuario.nombre,
+      usuario: historia.usuario.usuario,
       tipo: historia.usuario.rol === "concesionario" ? "Concesionario" : "Particular",
       verificado: historia.usuario.verificado,
       iniciales: "",
@@ -50,8 +54,13 @@ function VisorHistoria({ historia, vehiculos, indice, total, onAnterior, onSigui
 
   useEffect(() => {
     if (!abierto) return;
+    const temporizador = window.setTimeout(onSiguiente, DURACION_ACTUALIZACION_MS);
+    return () => window.clearTimeout(temporizador);
+  }, [abierto, historia?.id, onSiguiente]);
+
+  useEffect(() => {
+    if (!abierto) return;
     function alPresionarTecla(event: KeyboardEvent) {
-      if (total < 2) return;
       if (event.key === "ArrowLeft") {
         event.preventDefault();
         onAnterior();
@@ -62,7 +71,7 @@ function VisorHistoria({ historia, vehiculos, indice, total, onAnterior, onSigui
     }
     document.addEventListener("keydown", alPresionarTecla);
     return () => document.removeEventListener("keydown", alPresionarTecla);
-  }, [abierto, onAnterior, onSiguiente, total]);
+  }, [abierto, onAnterior, onSiguiente]);
 
   if (!historia) return null;
 
@@ -71,32 +80,60 @@ function VisorHistoria({ historia, vehiculos, indice, total, onAnterior, onSigui
   const vendedor = vendedorDeHistoria(historia, vehiculos);
   const nombre = vendedor?.nombre ?? "Vendedor";
   const publicacionId = real ? historia.publicacionId : historia.vehiculoId;
+  const tituloCarro = vehiculo ? `${vehiculo.marca} ${vehiculo.modelo} ${vehiculo.anio}` : "Publicación vinculada";
 
   return (
     <Dialogo
       abierto={abierto}
-      titulo={`Historia de ${nombre}`}
-      descripcion={real ? "Esta historia caduca 12 horas después de publicarse." : "Historia de demostración. Dura 12 horas."}
+      titulo={`Actualización de ${nombre}`}
+      descripcion="La foto se muestra 30 segundos y caduca 12 horas después de publicarse."
       onCerrar={onCerrar}
       clase="dialogo__panel--historia"
     >
       <div className="visor-historia">
-        {!real && <span className="etiqueta etiqueta--neutral visor-historia__demo">Demostración</span>}
-        <img src={historia.miniatura.src} srcSet={historia.miniatura.srcSet} sizes="min(90vw, 26rem)" alt={historia.miniatura.alt} />
-        {total > 1 && (
-          <>
-            <button className="boton-icono boton-icono--flotante visor-historia__anterior" type="button" onClick={onAnterior} aria-label="Historia anterior"><Icono nombre="flecha-izquierda" /></button>
-            <button className="boton-icono boton-icono--flotante visor-historia__siguiente" type="button" onClick={onSiguiente} aria-label="Historia siguiente"><Icono nombre="flecha-derecha" /></button>
-          </>
-        )}
-        <div className="visor-historia__pie">
-          <div>
-            <strong>{vehiculo ? `${vehiculo.marca} ${vehiculo.modelo} ${vehiculo.anio}` : real ? "Publicación vinculada" : "Publicación de demostración"}</strong>
-            <span>Publicada {formatearFechaRelativa(historia.publicadoEn)}</span>
+        <img className="visor-historia__foto" src={historia.miniatura.src} srcSet={historia.miniatura.srcSet} sizes="100vw" alt={historia.miniatura.alt} />
+
+        <div className="visor-historia__superior">
+          <div className="visor-historia__progreso" aria-hidden="true"><span key={historia.id} /></div>
+          <div className="visor-historia__usuario">
+            <span className="avatar avatar--pequeno" aria-hidden="true">{vendedor?.iniciales || nombre.slice(0, 1).toUpperCase()}</span>
+            <div>
+              <strong>{nombre}</strong>
+              {vendedor?.usuario && <span>@{vendedor.usuario}</span>}
+            </div>
+            {vendedor?.verificado && (
+              <span className="verificado" title="Identidad verificada">
+                <Icono nombre="verificado" tamano={16} />
+                <span className="sr-only">Identidad verificada</span>
+              </span>
+            )}
+            <button className="boton-icono visor-historia__cerrar" type="button" onClick={onCerrar} aria-label="Cerrar actualización"><Icono nombre="cerrar" tamano={20} /></button>
           </div>
-          {publicacionId && <a className="boton boton--secundario" href={`#/auto/${encodeURIComponent(publicacionId)}`} onClick={onCerrar}>Ver carro</a>}
         </div>
-        {total > 1 && <span className="sr-only" role="status" aria-live="polite">Historia {indice + 1} de {total}</span>}
+
+        <button className="visor-historia__zona visor-historia__zona--anterior" type="button" onClick={onAnterior} aria-label="Actualización anterior" disabled={total < 2} />
+        <button className="visor-historia__zona visor-historia__zona--siguiente" type="button" onClick={onSiguiente} aria-label="Siguiente actualización" disabled={total < 2} />
+
+        <div className="visor-historia__detalle">
+          <div>
+            <strong>{tituloCarro}</strong>
+            <span>
+              {vehiculo
+                ? `${formatearPrecio(vehiculo.precio)} · ${vehiculo.ciudad}, ${vehiculo.sector}`
+                : "Publicada en Car Market"}
+            </span>
+            <small>Publicada {formatearFechaRelativa(historia.publicadoEn)}</small>
+          </div>
+          {publicacionId && real ? (
+            <div className="visor-historia__acciones">
+              <a className="boton boton--primario" href={`#/chat?vehiculo=${encodeURIComponent(publicacionId)}`} onClick={onCerrar}>Enviar mensaje</a>
+              <a className="boton boton--secundario" href={`#/chat?vehiculo=${encodeURIComponent(publicacionId)}&oferta=1`} onClick={onCerrar}>Enviar oferta</a>
+            </div>
+          ) : (
+            <p className="visor-historia__nota">Este es un ejemplo: el carro no está a la venta y no tiene chat.</p>
+          )}
+        </div>
+        <span className="sr-only" role="status" aria-live="polite">Actualización {indice + 1} de {total}</span>
       </div>
     </Dialogo>
   );
@@ -135,17 +172,18 @@ export function Historias({ vehiculos, historias, cargando = false, error, onRei
   const siguiente = useCallback(() => {
     setSeleccionada((actual) => {
       const posicion = activas.findIndex((item) => item.id === actual);
-      return activas[(posicion + 1) % activas.length]?.id ?? null;
+      const destino = activas[posicion + 1];
+      return destino ? destino.id : null;
     });
   }, [activas]);
 
   return (
-    <section className="historias" aria-labelledby="titulo-historias">
+    <section className="historias" aria-labelledby="titulo-actualizaciones">
       <div className="historias__cabecera">
-        <h2 id="titulo-historias">Historias</h2>
+        <h2 id="titulo-actualizaciones">Actualizaciones</h2>
         <p>Caducan a las 12 h</p>
       </div>
-      {cargando && <p role="status">Cargando historias…</p>}
+      {cargando && <p role="status">Cargando actualizaciones…</p>}
       {error && (
         <div className="aviso-demo" role="alert">
           <Icono nombre="info" />
@@ -154,22 +192,21 @@ export function Historias({ vehiculos, historias, cargando = false, error, onRei
         </div>
       )}
       {activas.length > 0 ? (
-        <ul className="historias__lista" aria-label="Historias activas">
+        <ul className="historias__lista" aria-label="Actualizaciones activas">
           {activas.map((item) => {
-            const real = esHistoriaSocial(item);
-            const nombre = vendedorDeHistoria(item, vehiculos)?.nombre ?? "Vendedor";
+            const vendedor = vendedorDeHistoria(item, vehiculos);
+            const nombre = vendedor?.nombre ?? "Vendedor";
             return (
               <li key={item.id}>
-                <button className="historia" type="button" onClick={() => setSeleccionada(item.id)} aria-label={`Ver historia de ${nombre}`}>
+                <button className="historia" type="button" onClick={() => setSeleccionada(item.id)} aria-label={`Ver actualización de ${nombre}`}>
                   <span className="historia__miniatura"><img src={item.miniatura.src} srcSet={item.miniatura.srcSet} sizes="64px" alt="" /></span>
                   <span className="historia__nombre">{nombre.split(" ")[0]}</span>
-                  <small>{real ? "12 h" : "Demostración"}</small>
                 </button>
               </li>
             );
           })}
         </ul>
-      ) : !cargando && !error && <p className="historias__vacia">No hay historias activas.</p>}
+      ) : !cargando && !error && <p className="historias__vacia">No hay actualizaciones activas.</p>}
       <VisorHistoria
         historia={historia}
         vehiculos={vehiculos}

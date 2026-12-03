@@ -198,7 +198,7 @@ export function Detalle({ vehiculo, similares, favoritos, onFavorito, onChatear,
           </dl>
 
           <div className="detalle__acciones">
-            <button className="boton boton--primario boton--ancho" type="button" onClick={() => onChatear(vehiculoMostrado.id)}><Icono nombre="chat" tamano={20} />Chatear con {vehiculoMostrado.vendedor.nombre.split(" ")[0]}</button>
+            <button className="boton boton--primario boton--ancho" type="button" onClick={() => real ? onChatear(vehiculoMostrado.id) : onAviso("Los ejemplos no están a la venta y no tienen chat. Publica un carro real para conversar.")} disabled={!real}><Icono nombre="chat" tamano={20} />{real ? `Chatear con ${vehiculoMostrado.vendedor.nombre.split(" ")[0]}` : "Ejemplo sin chat"}</button>
             <div className="detalle__acciones-secundarias">
               <button className={`boton boton--secundario detalle__favorito ${favorito ? "is-active" : ""}`} type="button" onClick={() => { void alternar(vehiculoMostrado.id); }} disabled={pendientes.has(vehiculoMostrado.id)} aria-pressed={favorito}>
                 <Icono nombre="corazon" tamano={19} />
@@ -214,6 +214,7 @@ export function Detalle({ vehiculo, similares, favoritos, onFavorito, onChatear,
             <span className="avatar avatar--grande">{vehiculoMostrado.vendedor.iniciales}</span>
             <div>
               <strong>{vehiculoMostrado.vendedor.nombre}</strong>
+              {vehiculoMostrado.vendedor.usuario && <span>@{vehiculoMostrado.vendedor.usuario}</span>}
               <span>{vehiculoMostrado.vendedor.tipo} · Desde {vehiculoMostrado.vendedor.miembroDesde}</span>
             </div>
             {vehiculoMostrado.vendedor.verificado && <span className="verificado" title="Identidad verificada"><Icono nombre="verificado" /><span className="sr-only">Identidad verificada</span></span>}

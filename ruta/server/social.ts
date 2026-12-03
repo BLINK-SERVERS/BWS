@@ -25,6 +25,7 @@ const MAX_LIMPIEZA_ARCHIVOS = 100;
 interface PerfilPublico {
   id: string;
   nombre: string;
+  usuario: string;
   ciudad: string;
   rol: string;
   creadoEn: string;
@@ -34,6 +35,7 @@ interface PerfilPublico {
 interface PerfilFila {
   id: string;
   nombre: string;
+  usuario: string;
   ciudad: string;
   rol: string;
   creado_en: string;
@@ -281,7 +283,7 @@ export function uuidDe(valor: unknown): string {
 }
 
 function perfilDto(fila: PerfilFila): PerfilPublico {
-  return { id: fila.id, nombre: fila.nombre, ciudad: fila.ciudad, rol: fila.rol, creadoEn: fila.creado_en, verificado: fila.verificado };
+  return { id: fila.id, nombre: fila.nombre, usuario: fila.usuario, ciudad: fila.ciudad, rol: fila.rol, creadoEn: fila.creado_en, verificado: fila.verificado };
 }
 
 function fotoDto(fila: FotoFila): Record<string, unknown> {

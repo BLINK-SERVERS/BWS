@@ -74,7 +74,8 @@ function claveLimite(valor) {
 
 async function registrar(etiqueta) {
   const correo = `servicios-${etiqueta}-${sufijo}@example.test`;
-  const resultado = await pedir("/api/auth/registro", cuerpo({ nombre: `Prueba ${etiqueta}`, correo, ciudad: "Maracaibo", clave }));
+  const usuarioPublico = `serv_${etiqueta}_${sufijo}`.toLowerCase().replace(/[^a-z0-9._]/g, "").slice(0, 30);
+  const resultado = await pedir("/api/auth/registro", cuerpo({ nombre: `Prueba ${etiqueta}`, usuario: usuarioPublico, correo, ciudad: "Maracaibo", clave }));
   assert.equal(resultado.respuesta.status, 201, JSON.stringify(resultado.datos));
   const cookie = resultado.respuesta.headers.get("set-cookie").split(";")[0];
   const cuenta = { cookie, usuario: resultado.datos.usuario, correo, clave };

@@ -135,14 +135,16 @@ async function prepararRol() {
 
 async function crearUsuario(etiqueta, rol) {
   const id = randomUUID();
+  const usuario = `sc_${etiqueta}_${randomUUID().slice(0, 8)}`.toLowerCase().replace(/[^a-z0-9._]/g, "").slice(0, 30);
   await owner.query(`
-    insert into ruta.usuarios (id, correo, clave_hash, nombre, ciudad, rol, activo)
-    values ($1, $2, $3, $4, $5, $6, true)
+    insert into ruta.usuarios (id, correo, clave_hash, nombre, usuario, ciudad, rol, activo)
+    values ($1, $2, $3, $4, $5, $6, $7, true)
   `, [
     id,
     `${prefijoCorreo}${etiqueta}@example.test`,
     "test$sin-acceso$normal",
     `Prueba Social Chat ${etiqueta}`,
+    usuario,
     "Maracaibo",
     rol,
   ]);
@@ -525,8 +527,9 @@ try {
       const resultado = await app.query("select * from ruta.perfil_publico($1)", [actores.vendedor.id]);
       return resultado.rows[0];
     });
-    assert.deepEqual(Object.keys(perfil).sort(), ["ciudad", "creado_en", "id", "nombre", "rol", "verificado"]);
+    assert.deepEqual(Object.keys(perfil).sort(), ["ciudad", "creado_en", "id", "nombre", "rol", "usuario", "verificado"]);
     assert.equal(perfil.id, actores.vendedor.id);
+    assert.match(perfil.usuario, /^[a-z0-9][a-z0-9._]{1,28}[a-z0-9]$/);
     assert.equal(perfil.verificado, false);
   });
 
@@ -592,7 +595,7 @@ try {
       const filas = await feed(actor);
       assert.deepEqual(filas.map((fila) => fila.id).sort(), [publicacion.id, publicacionSecundaria.id].sort());
       assert.ok(filas.every((fila) => fila.favorito === false));
-      assert.ok(filas.every((fila) => Object.keys(fila.vendedor).sort().join(",") === "ciudad,creado_en,id,nombre,rol,verificado"));
+      assert.ok(filas.every((fila) => Object.keys(fila.vendedor).sort().join(",") === "ciudad,creado_en,id,nombre,rol,usuario,verificado"));
     }
   });
 

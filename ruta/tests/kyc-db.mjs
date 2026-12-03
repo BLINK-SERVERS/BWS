@@ -27,11 +27,13 @@ const roles = new Map();
 const clavesR2 = new Set();
 
 async function crearUsuario(rol, etiqueta) {
-  const resultado = await owner.query("select ruta.registrar($1, $2, $3, $4) as id", [
+  const usuario = `kyc_${etiqueta}_${randomUUID().slice(0, 8)}`.toLowerCase().replace(/[^a-z0-9._]/g, "").slice(0, 30);
+  const resultado = await owner.query("select ruta.registrar($1, $2, $3, $4, $5) as id", [
     `kyc-${etiqueta}-${sufijo}@example.test`,
     "test$sin-acceso$normal",
     `Prueba KYC ${etiqueta}`,
     "Maracaibo",
+    usuario,
   ]);
   if (rol === "admin") await owner.query("update ruta.usuarios set rol = 'admin' where id = $1", [resultado.rows[0].id]);
   ids.push(resultado.rows[0].id);

@@ -26,6 +26,7 @@ const OPCIONES_FOTO_CHAT = { maxBytes: MAX_FOTO_BYTES, quitarMetadata: true } as
 interface PerfilFila {
   id: string;
   nombre: string;
+  usuario: string;
   ciudad: string;
   rol: string;
   creado_en: string;
@@ -35,6 +36,7 @@ interface PerfilFila {
 interface PerfilPublico {
   id: string;
   nombre: string;
+  usuario: string;
   ciudad: string;
   rol: string;
   creadoEn: string;
@@ -226,7 +228,7 @@ export function validarBooleanoChat(entrada: unknown, campo: "presente" | "escri
 }
 
 function perfilDto(fila: PerfilFila): PerfilPublico {
-  return { id: fila.id, nombre: fila.nombre, ciudad: fila.ciudad, rol: fila.rol, creadoEn: fila.creado_en, verificado: fila.verificado };
+  return { id: fila.id, nombre: fila.nombre, usuario: fila.usuario, ciudad: fila.ciudad, rol: fila.rol, creadoEn: fila.creado_en, verificado: fila.verificado };
 }
 
 function conversacionDto(fila: ConversacionFila): Record<string, unknown> {

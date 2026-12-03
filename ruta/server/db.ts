@@ -3,6 +3,7 @@ import { Client } from "pg";
 export interface Usuario {
   id: string;
   nombre: string;
+  usuario: string;
   correo: string;
   ciudad: string;
   rol: string;
@@ -30,6 +31,7 @@ export interface DatosSesion {
 export interface DatosCuenta extends DatosSesion {
   correo: string;
   nombre: string;
+  usuario: string;
   claveHash: string;
   ciudad: string;
 }
@@ -91,8 +93,8 @@ export async function crearCuentaConSesion(cliente: Client, datos: DatosCuenta):
   await cliente.query("begin");
   try {
     const resultado = await cliente.query<{ id: string }>(
-      "select ruta.registrar($1, $2, $3, $4) as id",
-      [datos.correo, datos.claveHash, datos.nombre, datos.ciudad],
+      "select ruta.registrar($1, $2, $3, $4, $5) as id",
+      [datos.correo, datos.claveHash, datos.nombre, datos.ciudad, datos.usuario],
     );
     const usuarioId = resultado.rows[0].id;
     await ponerIdentidad(cliente, usuarioId, "particular");
@@ -104,7 +106,7 @@ export async function crearCuentaConSesion(cliente: Client, datos: DatosCuenta):
     await insertarEvento(cliente, "cuenta.creada", "usuario", usuarioId, { rol: "particular" }, datos);
     await insertarEvento(cliente, "sesion.iniciada", "sesion", null, { medio: "contrasena" }, datos);
     await cliente.query("commit");
-    return { id: usuarioId, nombre: datos.nombre, correo: datos.correo, ciudad: datos.ciudad, rol: "particular", verificado: false };
+    return { id: usuarioId, nombre: datos.nombre, usuario: datos.usuario, correo: datos.correo, ciudad: datos.ciudad, rol: "particular", verificado: false };
   } catch (error) {
     await revertir(cliente);
     throw error;

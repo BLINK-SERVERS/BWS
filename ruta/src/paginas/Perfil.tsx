@@ -144,7 +144,7 @@ export function Perfil({ tema, usuario, comprobando, errorSesion, onTema, onAute
       <header className="pagina__cabecera"><p className="eyebrow">Cuenta activa</p><h1>Tu espacio en Car Market.</h1><p>Administra tu cuenta y preferencias.</p></header>
       <section className="perfil__identidad">
         <span className="avatar avatar--muy-grande">{iniciales(usuario.nombre)}</span>
-        <div className="perfil__datos"><h2>{usuario.nombre}</h2><p>{rolLegible(usuario.rol)} · {usuario.ciudad}</p><span className="perfil__correo">{usuario.correo}</span>{estadoKyc === "aprobado" ? <span className="etiqueta etiqueta--verificado"><Icono nombre="verificado" tamano={14} />Identidad verificada</span> : <span className="etiqueta etiqueta--neutral">Sesión iniciada</span>}</div>
+        <div className="perfil__datos"><h2>{usuario.nombre}</h2><p className="perfil__usuario">@{usuario.usuario}</p><p>{rolLegible(usuario.rol)} · {usuario.ciudad}</p><span className="perfil__correo">{usuario.correo}</span>{estadoKyc === "aprobado" ? <span className="etiqueta etiqueta--verificado"><Icono nombre="verificado" tamano={14} />Identidad verificada</span> : <span className="etiqueta etiqueta--neutral">Sesión iniciada</span>}</div>
         <div className="perfil__acciones">
           <a className="boton boton--primario perfil__accion" href="#/publicar"><Icono nombre="publicar" tamano={17} />Publicar carro</a>
           <button className="boton boton--secundario perfil__accion" type="button" onClick={salir} disabled={saliendo} aria-busy={saliendo}><Icono nombre="salir" tamano={17} />{saliendo ? "Cerrando…" : "Cerrar sesión"}</button>

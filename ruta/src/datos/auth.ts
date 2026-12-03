@@ -1,6 +1,7 @@
 export interface Usuario {
   id: string;
   nombre: string;
+  usuario: string;
   correo: string;
   ciudad: string;
   rol: string;
@@ -14,6 +15,7 @@ export interface Credenciales {
 
 export interface Registro extends Credenciales {
   nombre: string;
+  usuario: string;
   ciudad: string;
 }
 
@@ -65,6 +67,7 @@ function usuarioDe(datos: unknown): Usuario {
     typeof usuario !== "object" || usuario === null
     || !("id" in usuario) || typeof usuario.id !== "string"
     || !("nombre" in usuario) || typeof usuario.nombre !== "string"
+    || !("usuario" in usuario) || typeof usuario.usuario !== "string"
     || !("correo" in usuario) || typeof usuario.correo !== "string"
     || !("ciudad" in usuario) || typeof usuario.ciudad !== "string"
     || !("rol" in usuario) || typeof usuario.rol !== "string"
@@ -72,7 +75,7 @@ function usuarioDe(datos: unknown): Usuario {
   ) {
     throw new ErrorCuenta("Los datos de la cuenta no son válidos.", 500, "respuesta");
   }
-  return { id: usuario.id, nombre: usuario.nombre, correo: usuario.correo, ciudad: usuario.ciudad, rol: usuario.rol, verificado: usuario.verificado };
+  return { id: usuario.id, nombre: usuario.nombre, usuario: usuario.usuario, correo: usuario.correo, ciudad: usuario.ciudad, rol: usuario.rol, verificado: usuario.verificado };
 }
 
 export async function consultarSesion(): Promise<Usuario | null> {

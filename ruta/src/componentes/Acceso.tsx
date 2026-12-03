@@ -36,9 +36,22 @@ function correoValido(correo: string): boolean {
   return correo.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo);
 }
 
+function normalizarUsuario(valor: string): string {
+  return valor.trim().replace(/^@+/, "").toLowerCase();
+}
+
+function errorDeUsuario(usuario: string): string {
+  if (usuario.length < 3 || usuario.length > 30) return "El nombre de usuario debe tener entre 3 y 30 caracteres.";
+  if (!/^[a-z0-9._]+$/.test(usuario)) return "Usa solo letras sin acentos, números, puntos y guiones bajos.";
+  if (!/[a-z]/.test(usuario)) return "El nombre de usuario debe incluir al menos una letra.";
+  if (!/^[a-z0-9][a-z0-9._]{1,28}[a-z0-9]$/.test(usuario)) return "Debe empezar y terminar con letra o número.";
+  return "";
+}
+
 export function Acceso({ comprobando, errorSesion, onAutenticado }: AccesoProps) {
   const [modo, setModo] = useState<Modo>(modoDeRuta);
   const [nombre, setNombre] = useState("");
+  const [usuario, setUsuario] = useState("");
   const [correo, setCorreo] = useState("");
   const [ciudad, setCiudad] = useState("Maracaibo");
   const [clave, setClave] = useState("");
@@ -82,14 +95,22 @@ export function Acceso({ comprobando, errorSesion, onAutenticado }: AccesoProps)
       setError("Escribe un nombre de 2 a 80 caracteres.");
       return;
     }
+    const usuarioNormalizado = normalizarUsuario(usuario);
+    if (modo === "registro") {
+      const fallaUsuario = errorDeUsuario(usuarioNormalizado);
+      if (fallaUsuario) {
+        setError(fallaUsuario);
+        return;
+      }
+    }
 
     setCargando(true);
     try {
-      const usuario = modo === "registro"
-        ? await crearCuenta({ nombre: nombre.trim(), correo: correoNormalizado, ciudad, clave })
+      const cuenta = modo === "registro"
+        ? await crearCuenta({ nombre: nombre.trim(), usuario: usuarioNormalizado, correo: correoNormalizado, ciudad, clave })
         : await entrarEnCuenta({ correo: correoNormalizado, clave });
       limpiarModoDeRuta();
-      onAutenticado(usuario);
+      onAutenticado(cuenta);
     } catch (fallo) {
       setError(mensajeDe(fallo));
     } finally {
@@ -137,6 +158,17 @@ export function Acceso({ comprobando, errorSesion, onAutenticado }: AccesoProps)
               <label className="campo">
                 <span>Nombre</span>
                 <input name="nombre" type="text" autoComplete="name" maxLength={80} required value={nombre} onChange={(evento) => setNombre(evento.target.value)} placeholder="Tu nombre" />
+              </label>
+            )}
+
+            {modo === "registro" && (
+              <label className="campo">
+                <span>Nombre de usuario</span>
+                <span className="campo__prefijo">
+                  <span aria-hidden="true">@</span>
+                  <input name="usuario" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={30} required value={usuario} onChange={(evento) => setUsuario(evento.target.value.toLowerCase())} placeholder="concesionario_zulia" aria-label="Nombre de usuario" aria-describedby="acceso-usuario-ayuda" />
+                </span>
+                <small id="acceso-usuario-ayuda">Con este nombre te ven los demás. Letras, números, puntos y guiones bajos, mínimo 3 caracteres.</small>
               </label>
             )}
 

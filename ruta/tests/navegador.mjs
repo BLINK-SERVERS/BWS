@@ -930,13 +930,15 @@ async function comprobarMovimientoReducido(pagina, nombre) {
 async function registrarCuenta(contexto, etiqueta, ciudad) {
   const correo = `cierre-${etiqueta}-${CORRIDA}@example.com`;
   const nombre = `Cuenta ${etiqueta} ${CORTO}`;
-  const cuenta = { contexto, etiqueta, correo, clave: CLAVE, nombre, ciudad, id: null, creada: false, sesionCerrada: false };
+  const usuario = `cierre_${etiqueta}_${CORRIDA}`.toLowerCase().replace(/[^a-z0-9._]/g, "").slice(0, 30);
+  const cuenta = { contexto, etiqueta, correo, usuario, clave: CLAVE, nombre, ciudad, id: null, creada: false, sesionCerrada: false };
   cuentas.set(etiqueta, cuenta);
   const pagina = await contexto.newPage();
   await ir(pagina, "/perfil");
   await esperarHeading(pagina, "Qué bueno verte de nuevo.");
   await pagina.getByRole("button", { name: "Crear cuenta", exact: true }).click();
   await pagina.getByLabel("Nombre", { exact: true }).fill(nombre);
+  await pagina.getByLabel("Nombre de usuario", { exact: true }).fill(usuario);
   await pagina.getByLabel("Correo", { exact: true }).fill(correo);
   await pagina.getByRole("combobox", { name: /Ciudad/ }).selectOption({ label: ciudad });
   await pagina.locator("input[name='clave']").fill(CLAVE);
@@ -945,6 +947,7 @@ async function registrarCuenta(contexto, etiqueta, ciudad) {
   await esperarHeading(pagina, nombre);
   const sesion = await api(contexto, "/api/auth/sesion");
   assert.equal(sesion.datos.usuario.correo, correo);
+  assert.equal(sesion.datos.usuario.usuario, usuario);
   assert.equal(sesion.datos.usuario.rol, "particular");
   assert.ok(UUID.test(sesion.datos.usuario.id));
   registrarSesionSintetica(cuenta, sesion.datos.usuario);
@@ -1217,7 +1220,7 @@ async function verificarHistorias(comprador, vendedor, historia) {
   const feed = await respuestaFeed;
   assert.equal(feed.status(), 200, "El feed no respondió correctamente al consultar historias.");
   assert.ok((await feed.json()).historias.some((item) => item.id === historia.id), "La historia creada no llegó al feed del navegador.");
-  const disparador = pagina.getByRole("button", { name: `Ver historia de ${vendedor.nombre}`, exact: true });
+  const disparador = pagina.getByRole("button", { name: `Ver actualización de ${vendedor.nombre}`, exact: true });
   await disparador.waitFor();
   const circulos = await pagina.locator(".historia__miniatura").evaluateAll((elementos) => elementos.map((elemento) => {
     const estilo = getComputedStyle(elemento);
@@ -1227,9 +1230,11 @@ async function verificarHistorias(comprador, vendedor, historia) {
   assert.ok(circulos.length > 0);
   assert.ok(circulos.every((circulo) => circulo.radio === "50%" && circulo.ancho === circulo.alto && circulo.ancho >= 44));
   await disparador.click();
-  const dialogo = pagina.getByRole("dialog", { name: `Historia de ${vendedor.nombre}`, exact: true });
+  const dialogo = pagina.getByRole("dialog", { name: `Actualización de ${vendedor.nombre}`, exact: true });
   await dialogo.waitFor();
-  assert.match(await dialogo.innerText(), /caduca 12 horas después de publicarse/i);
+  assert.match(await pagina.locator(".historias__cabecera").innerText(), /caducan a las 12 h/i);
+  assert.equal(await dialogo.getByRole("img").count(), 1);
+  assert.match(await disparador.innerText(), new RegExp(vendedor.nombre.split(" ")[0]));
   assert.match(await dialogo.innerText(), new RegExp(TITULO.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   await pagina.keyboard.press("Escape");
   await dialogo.waitFor({ state: "hidden" });

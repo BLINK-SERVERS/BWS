@@ -13,6 +13,7 @@ export type TipoMensajeChat = "texto" | "foto" | "ubicacion";
 export interface PerfilChat {
   id: string;
   nombre: string;
+  usuario: string;
   ciudad: string;
   rol: string;
   creadoEn: string;
@@ -185,6 +186,7 @@ function perfilDe(valor: unknown): PerfilChat {
   return {
     id: idDe(datos.id, "perfil.id"),
     nombre: textoDe(datos.nombre, "perfil.nombre"),
+    usuario: textoDe(datos.usuario, "perfil.usuario"),
     ciudad: textoDe(datos.ciudad, "perfil.ciudad"),
     rol: textoDe(datos.rol, "perfil.rol"),
     creadoEn: fechaDe(datos.creadoEn, "perfil.creadoEn"),

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import type { Filtros, Orden, Vehiculo } from "../tipos";
-import { aplicarFiltros, contarFiltros, filtrosIniciales, ordenarVehiculos } from "../datos/filtros";
+import type { Filtros, Vehiculo } from "../tipos";
+import { aplicarFiltros, contarFiltros, filtrosIniciales } from "../datos/filtros";
 import { historiasDemo } from "../datos/historias";
 import { esVehiculoSocial, useFavoritosSociales, useFeedSocial } from "../datos/social";
 import { Dialogo } from "../componentes/Dialogo";
@@ -19,7 +19,6 @@ export function Catalogo({ vehiculos, favoritos, onFavorito }: CatalogoProps) {
   const [filtros, setFiltros] = useState<Filtros>(filtrosIniciales);
   const [consultaApi, setConsultaApi] = useState("");
   const [desde, setDesde] = useState("");
-  const [orden, setOrden] = useState<Orden>("recientes");
   const [filtrosAbiertos, setFiltrosAbiertos] = useState(false);
   const cantidadFiltros = contarFiltros(filtros) + (desde ? 1 : 0);
   const precioMax = filtros.precioMax === "" || !Number.isFinite(Number(filtros.precioMax)) || Number(filtros.precioMax) <= 0
@@ -52,8 +51,8 @@ export function Catalogo({ vehiculos, favoritos, onFavorito }: CatalogoProps) {
     kmMax: "",
     verificado: false,
   };
-  const demostraciones = ordenarVehiculos(aplicarFiltros(ejemplos, filtrosDemo), orden);
-  const publicaciones = ordenarVehiculos(feed.publicaciones, orden);
+  const demostraciones = aplicarFiltros(ejemplos, filtrosDemo);
+  const publicaciones = feed.publicaciones;
   const hayBusqueda = filtros.consulta !== "" || cantidadFiltros > 0;
   const hayLocales = ejemplos.some((vehiculo) => vehiculo.origen === "dispositivo");
 
@@ -68,7 +67,7 @@ export function Catalogo({ vehiculos, favoritos, onFavorito }: CatalogoProps) {
         <label className="buscador__etiqueta" htmlFor="busqueda">Buscar carros</label>
         <form className="buscador" role="search" onSubmit={(event) => event.preventDefault()}>
           <Icono nombre="buscar" />
-          <input id="busqueda" type="search" placeholder="Marca, modelo o ubicación" autoComplete="off" value={filtros.consulta} onChange={(event) => setFiltros({ ...filtros, consulta: event.target.value })} />
+          <input id="busqueda" type="search" placeholder="Buscar..." autoComplete="off" value={filtros.consulta} onChange={(event) => setFiltros({ ...filtros, consulta: event.target.value })} />
           {filtros.consulta && <button className="boton-icono" type="button" onClick={() => setFiltros({ ...filtros, consulta: "" })} aria-label="Borrar búsqueda"><Icono nombre="cerrar" tamano={19} /></button>}
           <button className={`boton boton--filtro ${cantidadFiltros ? "is-active" : ""}`} type="button" onClick={() => setFiltrosAbiertos(true)} aria-expanded={filtrosAbiertos} aria-label={cantidadFiltros ? `Filtros, ${cantidadFiltros} aplicados` : "Filtros"}>
             <Icono nombre="filtro" tamano={19} />
@@ -86,24 +85,6 @@ export function Catalogo({ vehiculos, favoritos, onFavorito }: CatalogoProps) {
         error={feed.error?.message}
         onReintentar={feed.reintentar}
       />
-
-      <div className="resultados__cabecera">
-        <div>
-          <h2>Publicaciones</h2>
-          <p>{publicaciones.length} {publicaciones.length === 1 ? "publicación" : "publicaciones"}</p>
-          <p>Carros publicados por vendedores en Car Market.</p>
-        </div>
-        <label className="orden">
-          <span>Ordenar por</span>
-          <select value={orden} onChange={(event) => setOrden(event.target.value as Orden)}>
-            <option value="recientes">Más recientes</option>
-            <option value="precio-asc">Menor precio</option>
-            <option value="precio-desc">Mayor precio</option>
-            <option value="anio-desc">Año más reciente</option>
-            <option value="km-asc">Menor kilometraje</option>
-          </select>
-        </label>
-      </div>
 
       {hayBusqueda && (
         <div className="resumen-filtros">
