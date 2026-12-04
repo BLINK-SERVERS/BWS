@@ -1,6 +1,13 @@
-const CACHE = "car-market-shell-v6";
+const CACHE = "car-market-shell-v8";
 const BASE = new URL("./", self.location.href).pathname;
-const SHELL = ["manifest.webmanifest", "favicon.svg", "icono-192.png", "icono-512.png"].map((ruta) => BASE + ruta);
+const SHELL = [
+  "manifest.webmanifest?v=20261202",
+  "logo-claro.svg?v=20261202",
+  "logo-oscuro.svg?v=20261202",
+  "car-market/favicon-adaptable.svg?v=20261202",
+  "car-market/app-icon-claro-192.png?v=20261202",
+  "car-market/app-icon-claro-512.png?v=20261202",
+].map((ruta) => BASE + ruta);
 
 async function prepararShell() {
   const cache = await caches.open(CACHE);
@@ -49,7 +56,14 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (url.pathname.startsWith(`${BASE}assets/`) || url.pathname.startsWith(`${BASE}fotos/`) || url.pathname.startsWith(`${BASE}fonts/`)) {
+  if (
+    url.pathname.startsWith(`${BASE}assets/`) ||
+    url.pathname.startsWith(`${BASE}fotos/`) ||
+    url.pathname.startsWith(`${BASE}fonts/`) ||
+    url.pathname.startsWith(`${BASE}car-market/`) ||
+    url.pathname.startsWith(`${BASE}logo-`) ||
+    url.pathname === `${BASE}manifest.webmanifest`
+  ) {
     event.respondWith(
       caches.match(request).then(
         (cached) =>

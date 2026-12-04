@@ -105,11 +105,19 @@ async function api(peticion: Request, env: Env): Promise<Response> {
   return json({ error: "No encontramos ese recurso.", codigo: "no_encontrado" }, 404);
 }
 
-function activos(peticion: Request, env: Env): Promise<Response> {
+async function activos(peticion: Request, env: Env): Promise<Response> {
   const url = new URL(peticion.url);
-  if (url.pathname === "/" || url.pathname === "/cars") return Promise.resolve(new Response(null, { status: 308, headers: { location: "/cars/" } }));
+  if (url.pathname === "/" || url.pathname === "/cars") return new Response(null, { status: 308, headers: { location: "/cars/" } });
   url.pathname = url.pathname.replace(/^\/cars(?=\/|$)/, "") || "/";
-  return env.ASSETS.fetch(new Request(url, peticion));
+  const respuesta = await env.ASSETS.fetch(new Request(url, peticion));
+  const tipo = respuesta.headers.get("content-type") ?? "";
+  if (tipo.startsWith("text/html") || url.pathname === "/sw.js") {
+    const cabeceras = new Headers(respuesta.headers);
+    cabeceras.set("cache-control", "no-store");
+    cabeceras.set("cdn-cache-control", "no-store");
+    return new Response(respuesta.body, { status: respuesta.status, statusText: respuesta.statusText, headers: cabeceras });
+  }
+  return respuesta;
 }
 
 function asegurar(respuesta: Response, entorno: string): Response {
